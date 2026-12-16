@@ -1040,6 +1040,86 @@
                     <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>ดึงข้อมูลล่าสุดจาก Supabase
                   </button>
                 </div>
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>ต้องการให้เครื่องอื่นและมือถือสแกน QR ดึงข้อมูลได้ทันทีโดยไม่ต้องกรอก Key ซ้ำ:</span>
+                  <button type="button" onclick="copyEmbeddedSupabaseSnippet()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-heading font-semibold">
+                    <i class="fa-solid fa-code mr-1"></i>คัดลอกค่าฝังใน index.html
+                  </button>
+                </div>
+              </div>
+
+              <!-- SLA & Official Holidays Config -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-stopwatch text-amber-600 mr-1.5"></i>กำหนดกรอบเวลา SLA และวันหยุดราชการ</h3>
+                  <button type="button" onclick="saveSlaConfigs()" class="px-3 py-1 rounded-lg bg-[#0B2545] text-white font-heading text-[11px]">บันทึก SLA</button>
+                </div>
+                <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 font-heading text-slate-600">
+                        <th class="py-1.5 px-3">แบบ</th>
+                        <th class="py-1.5 px-3">ประเภทคำร้อง</th>
+                        <th class="py-1.5 px-3 text-center">SLA (วัน)</th>
+                        <th class="py-1.5 px-3 text-center">เตือนก่อน (วัน)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="slaConfigTableBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+                <div class="pt-1 space-y-2">
+                  <div class="font-heading font-semibold text-slate-700">วันหยุดราชการ (ไม่นับรวมในวันทำการ SLA):</div>
+                  <div class="flex gap-2">
+                    <input type="date" id="newHolidayDate" class="px-2.5 py-1.5 rounded-xl border border-slate-300" />
+                    <input type="text" id="newHolidayName" placeholder="ชื่อวันหยุดราชการ..." class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300" />
+                    <button type="button" onclick="addHoliday()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-heading font-semibold shrink-0">เพิ่ม</button>
+                  </div>
+                  <div id="holidayListContainer" class="max-h-28 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-xl text-[11px]"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Master Document Checklist Editor -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>ตั้งค่ารายการเอกสารประกอบมาตรฐานตามประเภทแบบคำร้อง</h3>
+                <div class="flex flex-wrap gap-2">
+                  <select id="cfgChecklistFormType" onchange="onSettingsChecklistFormChange()" class="px-2.5 py-1 rounded-xl border border-slate-300 font-heading bg-slate-50">
+                    <option value="ภ.พ.01">ภ.พ.01</option>
+                    <option value="ภ.พ.08">ภ.พ.08</option>
+                    <option value="ภ.พ.09">ภ.พ.09</option>
+                    <option value="อื่นๆ">อื่นๆ</option>
+                  </select>
+                  <select id="cfgChecklistPurpose" onchange="renderSettingsChecklistEditor()" class="px-2.5 py-1 rounded-xl border border-slate-300 font-heading bg-slate-50"></select>
+                </div>
+              </div>
+              <div id="cfgChecklistItemsList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+              <div class="flex gap-2">
+                <input type="text" id="cfgNewChecklistItemInput" placeholder="เพิ่มรายการเอกสารประกอบมาตรฐานใหม่..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300" />
+                <button type="button" onclick="addMasterChecklistItem()" class="px-4 py-1.5 rounded-xl bg-[#0B2545] text-white font-heading font-semibold">เพิ่มรายการ</button>
+              </div>
+            </div>
+
+            <!-- Database Backup & Restore (.json) + Production Reset -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-hard-drive text-blue-600 mr-1.5"></i>สำรองและกู้คืนฐานข้อมูล (.json)</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">ดาวน์โหลดไฟล์สำรองข้อมูลคำร้องและค่าตั้งค่าทั้งหมดเก็บไว้ในเครื่องหรือ Google Drive</p>
+                </div>
+                <span id="lastBackupStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-heading text-[11px]">พร้อมสำรองข้อมูล</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadDatabaseBackupJson()" class="px-4 py-2 rounded-xl bg-[#0B2545] hover:bg-[#13315C] text-white font-heading font-bold shadow-xs">
+                  <i class="fa-solid fa-download text-amber-400 mr-1.5"></i>ดาวน์โหลดไฟล์สำรอง (.json)
+                </button>
+                <button type="button" onclick="backupDatabaseToGoogleDrive()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold shadow-xs">
+                  <i class="fa-brands fa-google-drive mr-1.5"></i>สำรองข้อมูลขึ้น Google Drive
+                </button>
+                <label class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-heading font-bold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1.5"></i>กู้คืนฐานข้อมูลจากไฟล์ (.json)
+                  <input type="file" accept=".json,application/json" onchange="handleRestoreBackupFileSelect(event)" class="hidden" />
+                </label>
               </div>
             </div>
 
@@ -1098,6 +1178,82 @@
                     <i class="fa-solid fa-check mr-1"></i>ยืนยันล้างข้อมูลตัวอย่าง
                   </button>
                 </div>
+              </div>
+            </div>
+            </div>
+
+            <!-- Section C: Admin-Only Satisfaction Evaluation & Comments Table -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-star text-amber-500 mr-1.5"></i>รายชื่อและข้อเสนอแนะผู้ประเมินความพึงพอใจ (เฉพาะผู้ดูแลระบบ)</h3>
+                  <p class="text-[11px] text-slate-500">ตรวจสอบคะแนนความพึงพอใจรายคำร้องพร้อมข้อเสนอแนะเพิ่มเติมจากผู้รับบริการ</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="adminGeccStarFilter" onchange="renderAdminGeccRatingsTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 font-heading bg-slate-50">
+                    <option value="ALL">ทุกระดับคะแนน</option>
+                    <option value="5">5 ดาว</option>
+                    <option value="4">4 ดาว</option>
+                    <option value="3">3 ดาว</option>
+                    <option value="2">2 ดาว</option>
+                    <option value="1">1 ดาว</option>
+                  </select>
+                  <button type="button" onclick="exportAdminGeccFullCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-semibold">
+                    <i class="fa-solid fa-file-csv mr-1"></i>ส่งออก CSV
+                  </button>
+                </div>
+              </div>
+              <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
+                      <th class="py-2 px-3 text-center">ที่</th>
+                      <th class="py-2 px-3">เลขคำร้อง</th>
+                      <th class="py-2 px-3">วันที่รับเรื่อง / ประเมิน</th>
+                      <th class="py-2 px-3">แบบ / วัตถุประสงค์</th>
+                      <th class="py-2 px-3">ผู้ประกอบการ</th>
+                      <th class="py-2 px-3 text-center">คะแนน</th>
+                      <th class="py-2 px-3">ระดับความพึงพอใจ</th>
+                      <th class="py-2 px-3">ข้อเสนอแนะเพิ่มเติม</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminGeccTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section D: System Audit Logs -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-shield-cat text-indigo-600 mr-1.5"></i>ประวัติการใช้งานระบบ (System Audit Logs)</h3>
+                  <p class="text-[11px] text-slate-500">บันทึกการเข้า-ออกจากระบบ การแก้ไขตั้งค่า และการอัปเดตสถานะคำร้องทั้งหมด</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="adminLogCategoryFilter" onchange="renderAdminLogsTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 font-heading bg-slate-50">
+                    <option value="ALL">ทุกหมวดหมู่</option>
+                    <option value="AUTH">เข้า-ออกจากระบบ</option>
+                    <option value="USER_MGMT">จัดการบัญชี / ตั้งค่า</option>
+                    <option value="REQUEST_AUDIT">จัดการคำร้อง</option>
+                  </select>
+                  <input type="text" id="adminLogSearchInput" oninput="renderAdminLogsTable()" placeholder="ค้นหาประวัติ LOG..." class="px-3 py-1.5 rounded-xl border border-slate-300" />
+                  <button type="button" onclick="exportSystemLogsCsv()" class="px-3 py-1.5 rounded-xl bg-[#0B2545] text-white font-heading font-semibold">
+                    <i class="fa-solid fa-file-csv mr-1"></i>ส่งออก LOG CSV
+                  </button>
+                </div>
+              </div>
+              <div class="overflow-x-auto border border-slate-100 rounded-xl max-h-64 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-heading sticky top-0">
+                      <th class="py-2 px-3">วัน-เวลา</th>
+                      <th class="py-2 px-3">หมวดหมู่</th>
+                      <th class="py-2 px-3">ผู้ดำเนินการ</th>
+                      <th class="py-2 px-3">รายละเอียดเหตุการณ์</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminLogsTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -1718,6 +1874,9 @@
     const STORAGE_KEY = 'TRACKING_SYSTEM_PP_BUAYAI_V3';
     const PERSISTENT_LOGO_KEY = 'TSP_BUAYAI_PERSISTENT_GDRIVE_LOGO_V1';
     const SIMULATED_TODAY = '2026-12-15';
+    // หากต้องการให้ทุกเครื่องและมือถือสแกน QR เชื่อมต่อ Supabase อัตโนมัติ ให้วาง URL และ Anon Key ไว้ใน 2 บรรทัดด้านล่างนี้
+    const EMBEDDED_SUPABASE_URL = '';
+    const EMBEDDED_SUPABASE_ANON_KEY = '';
 
     const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -2184,6 +2343,9 @@
     function normalizeAppState(rawState, persistentLogo = null) {
       const parsed = rawState && typeof rawState === 'object' ? rawState : {};
       const merged = Object.assign({}, DEFAULT_STATE, parsed);
+      if (EMBEDDED_SUPABASE_URL && EMBEDDED_SUPABASE_ANON_KEY && (!merged.supabaseConfig || !merged.supabaseConfig.url || !merged.supabaseConfig.anonKey)) {
+        merged.supabaseConfig = { url: EMBEDDED_SUPABASE_URL.trim().replace(/\/+$/, ''), anonKey: EMBEDDED_SUPABASE_ANON_KEY.trim() };
+      }
       merged.enableDemoLogin = parsed.enableDemoLogin !== false;
       merged.purposeChecklists = Object.assign({}, DEFAULT_PURPOSE_CHECKLISTS, parsed.purposeChecklists || {});
       merged.googleDriveLogo = Object.assign({}, DEFAULT_STATE.googleDriveLogo, parsed.googleDriveLogo || {}, persistentLogo?.googleDriveLogo || {});
@@ -5110,131 +5272,92 @@
     function renderSettingsView() {
       if (!currentUser || currentUser.role !== 'Admin') return;
       renderReportLogoPreview();
-      document.getElementById('cfgSupabaseUrl').value = appState.supabaseConfig?.url || '';
-      document.getElementById('cfgSupabaseKey').value = appState.supabaseConfig?.anonKey || '';
+      const urlEl = document.getElementById('cfgSupabaseUrl');
+      const keyEl = document.getElementById('cfgSupabaseKey');
+      if (urlEl) urlEl.value = appState.supabaseConfig?.url || EMBEDDED_SUPABASE_URL || '';
+      if (keyEl) keyEl.value = appState.supabaseConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY || '';
 
-      document.getElementById('slaConfigTableBody').innerHTML = (appState.slaConfigs || []).map((c, idx) => `
-        <tr>
-          <td class="py-2 px-3 font-heading font-bold text-[#0B2545]">${c.code}</td>
-          <td class="py-2 px-3">${c.name}</td>
-          <td class="py-2 px-3"><input type="number" min="1" id="slaDays_${idx}" value="${c.slaDays}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /></td>
-          <td class="py-2 px-3"><input type="number" min="1" id="warnDays_${idx}" value="${c.warningDays}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /></td>
-        </tr>
-      `).join('');
-
-      document.getElementById('holidayListContainer').innerHTML = (appState.holidays || []).map((h, idx) => `
-        <div class="flex items-center justify-between px-3 py-2">
-          <div><strong class="text-[#0B2545]">${formatThaiDate(h.date)}</strong> — ${h.name}</div>
-          <button type="button" onclick="removeHoliday(${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
-        </div>
-      `).join('');
-
-      onSettingsChecklistFormChange();
-    }
-
-    function saveSlaConfigs() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      appState.slaConfigs.forEach((c, idx) => {
-        const d = parseInt(document.getElementById(`slaDays_${idx}`).value, 10);
-        const w = parseInt(document.getElementById(`warnDays_${idx}`).value, 10);
-        if (d > 0) c.slaDays = d;
-        if (w > 0) c.warningDays = w;
-      });
-      recordSystemLog('USER_MGMT', 'แก้ไขการตั้งค่ากรอบเวลาดำเนินการ (SLA)');
-      saveState();
-      refreshAllViews();
-      renderAdminLogsTable();
-      showToast('บันทึกการตั้งค่ากรอบเวลา SLA เรียบร้อยแล้ว', 'success');
-    }
-
-    function addHoliday() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const date = document.getElementById('newHolidayDate').value;
-      const name = document.getElementById('newHolidayName').value.trim();
-      if (!date || !name) return;
-      appState.holidays.push({ date, name });
-      appState.holidays.sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById('newHolidayDate').value = '';
-      document.getElementById('newHolidayName').value = '';
-      recordSystemLog('USER_MGMT', `เพิ่มวันหยุดราชการ: ${formatThaiDate(date)} (${name})`);
-      saveState();
-      renderSettingsView();
-      refreshAllViews();
-      renderAdminLogsTable();
-      showToast('เพิ่มวันหยุดราชการเรียบร้อยแล้ว', 'success');
-    }
-
-    function removeHoliday(idx) {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const removed = appState.holidays[idx];
-      appState.holidays.splice(idx, 1);
-      if (removed) recordSystemLog('USER_MGMT', `ลบวันหยุดราชการ: ${formatThaiDate(removed.date)} (${removed.name})`);
-      saveState();
-      renderSettingsView();
-      refreshAllViews();
-      renderAdminLogsTable();
-    }
-
-    function onSettingsChecklistFormChange() {
-      const ft = document.getElementById('cfgChecklistFormType').value;
-      const purposes = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
-      const sel = document.getElementById('cfgChecklistPurpose');
-      sel.innerHTML = purposes.map(p => `<option value="${p}">${p}</option>`).join('');
-      renderSettingsChecklistEditor();
-    }
-
-    function renderSettingsChecklistEditor() {
-      const ft = document.getElementById('cfgChecklistFormType').value;
-      const purpose = document.getElementById('cfgChecklistPurpose').value;
-      const key = `${ft}::${purpose}`;
-      const list = appState.purposeChecklists[key] || DEFAULT_PURPOSE_CHECKLISTS[key] || [];
-      const box = document.getElementById('cfgChecklistItemsList');
-      box.innerHTML = list.map((item, idx) => `
-        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
-          <input type="text" value="${item.replace(/"/g, '&quot;')}" onchange="updateMasterChecklistItemCurrent(${idx}, this.value)" class="flex-1 bg-transparent text-xs focus:outline-none" />
-          <button type="button" onclick="deleteMasterChecklistItemCurrent(${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
-        </div>
-      `).join('');
-    }
-
-    function addMasterChecklistItem() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const ft = document.getElementById('cfgChecklistFormType').value;
-      const purpose = document.getElementById('cfgChecklistPurpose').value;
-      const key = `${ft}::${purpose}`;
-      const inp = document.getElementById('cfgNewChecklistItemInput');
-      if (!inp.value.trim()) return;
-      if (!appState.purposeChecklists[key]) {
-        appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
+      const slaBody = document.getElementById('slaConfigTableBody');
+      if (slaBody) {
+        slaBody.innerHTML = (appState.slaConfigs || []).map((c, idx) => `
+          <tr>
+            <td class="py-2 px-3 font-heading font-bold text-[#0B2545]">${c.code}</td>
+            <td class="py-2 px-3">${c.name}</td>
+            <td class="py-2 px-3"><input type="number" min="1" id="slaDays_${idx}" value="${c.slaDays}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /></td>
+            <td class="py-2 px-3"><input type="number" min="1" id="warnDays_${idx}" value="${c.warningDays}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /></td>
+          </tr>
+        `).join('');
       }
-      appState.purposeChecklists[key].push(inp.value.trim());
-      inp.value = '';
-      recordSystemLog('USER_MGMT', `เพิ่มรายการเอกสารมาตรฐานในแม่แบบ ${ft} (${purpose})`);
-      saveState();
-      renderSettingsChecklistEditor();
-      renderAdminLogsTable();
-      showToast('เพิ่มรายการเอกสารมาตรฐานเรียบร้อยแล้ว', 'success');
+
+      const holBox = document.getElementById('holidayListContainer');
+      if (holBox) {
+        holBox.innerHTML = (appState.holidays || []).map((h, idx) => `
+          <div class="flex items-center justify-between px-3 py-2">
+            <div><strong class="text-[#0B2545]">${formatThaiDate(h.date)}</strong> — ${h.name}</div>
+            <button type="button" onclick="removeHoliday(${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        `).join('');
+      }
+
+      if (document.getElementById('cfgChecklistFormType')) {
+        onSettingsChecklistFormChange();
+      }
     }
 
-    function updateMasterChecklistItemCurrent(idx, val) {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const ft = document.getElementById('cfgChecklistFormType').value;
-      const purpose = document.getElementById('cfgChecklistPurpose').value;
-      const key = `${ft}::${purpose}`;
-      if (!appState.purposeChecklists[key]) appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
-      appState.purposeChecklists[key][idx] = val.trim();
-      saveState();
+    function buildSupabasePayload() {
+      const clone = JSON.parse(JSON.stringify(appState));
+      if (clone.supabaseConfig) {
+        clone.supabaseConfig = { url: clone.supabaseConfig.url, anonKey: '' };
+      }
+      return clone;
     }
 
-    function deleteMasterChecklistItemCurrent(idx) {
-      if (!currentUser || currentUser.role !== 'Admin') return;
-      const ft = document.getElementById('cfgChecklistFormType').value;
-      const purpose = document.getElementById('cfgChecklistPurpose').value;
-      const key = `${ft}::${purpose}`;
-      if (!appState.purposeChecklists[key]) appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
-      appState.purposeChecklists[key].splice(idx, 1);
-      saveState();
-      renderSettingsChecklistEditor();
+    function explainSupabaseError(err, actionLabel) {
+      const rawMsg = (err && (err.message || err.details || err.hint)) ? String(err.message || err.details || err.hint) : 'Unknown error';
+      const code = err && err.code ? String(err.code) : '';
+      let hintText = `รายละเอียดจากระบบ: <code>${rawMsg}</code>`;
+
+      if (code === '42P01' || rawMsg.includes('does not exist') || rawMsg.includes('schema cache')) {
+        hintText = '<strong>ยังไม่ได้สร้างตาราง <code>pp_system_store</code></strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปวางในหน้า Supabase → <strong>SQL Editor</strong> → กด <strong>Run</strong> จากนั้นลองอีกครั้ง';
+      } else if (code === '42501' || rawMsg.toLowerCase().includes('row-level security') || rawMsg.toLowerCase().includes('permission denied')) {
+        hintText = '<strong>ติดสิทธิ์ความปลอดภัย (RLS Policy)</strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปรันใน Supabase → <strong>SQL Editor</strong> เพื่อเปิดสิทธิ์ให้ <code>anon</code> อ่านและเขียนตารางได้';
+      } else if (rawMsg.toLowerCase().includes('invalid api key') || rawMsg.toLowerCase().includes('jwt')) {
+        hintText = '<strong>Anon Public Key ไม่ถูกต้อง</strong> — กรุณาคัดลอกคีย์จากหน้า Supabase → <strong>Project Settings → API</strong> ช่อง <code>anon public</code> มาวางใหม่อีกครั้ง';
+      } else if (rawMsg.toLowerCase().includes('failed to fetch') || rawMsg.toLowerCase().includes('networkerror')) {
+        hintText = '<strong>ไม่สามารถติดต่อเซิร์ฟเวอร์ Supabase ได้</strong> — กรุณาตรวจสอบว่า Project URL ถูกต้อง และโปรเจกต์บน Supabase ไม่ได้อยู่ในสถานะ Paused (หยุดพักชั่วคราว)';
+      }
+      showSupabaseDiagnostic('error', `${actionLabel}ไม่สำเร็จ ${code ? `(Code: ${code})` : ''}`, hintText);
+    }
+
+    function showSupabaseDiagnostic(type, title, detailHtml) {
+      const box = document.getElementById('supabaseDiagnosticBox');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      } else {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+      }
+      box.innerHTML = `<div class="font-heading font-bold mb-0.5">${title}</div><div>${detailHtml}</div>`;
+    }
+
+    function normalizeSupabaseProjectUrl(rawInput) {
+      let val = (rawInput || '').trim().replace(/\/+$/, '');
+      if (!val) return '';
+      // Auto-convert Supabase Dashboard URL (https://supabase.com/dashboard/project/<ref>) to API URL
+      const dashMatch = val.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+      if (dashMatch && dashMatch[1]) {
+        val = `https://${dashMatch[1]}.supabase.co`;
+      }
+      // Strip any trailing API paths like /rest/v1
+      const hostMatch = val.match(/^(https?:\/\/[^\/\s?#]+)/i);
+      if (hostMatch && hostMatch[1]) {
+        val = hostMatch[1];
+      }
+      if (!/^https?:\/\//i.test(val) && /^[a-z0-9-]+\.supabase\.(co|in)$/i.test(val)) {
+        val = `https://${val}`;
+      }
+      return val;
     }
 
     function copySupabaseSql() {
@@ -5262,40 +5385,144 @@ grant all on table public.pp_system_store to anon, authenticated;`;
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showToast('คัดลอกสคริปต์ SQL สำหรับ Supabase เรียบร้อยแล้ว', 'success');
+      showToast('คัดลอกคำสั่ง SQL สร้างตารางเรียบร้อยแล้ว', 'success');
     }
 
-    function showSupabaseDiagnostic(type, title, detail) {
-      const box = document.getElementById('supabaseDiagnosticBox');
+    function saveSlaConfigs() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      (appState.slaConfigs || []).forEach((c, idx) => {
+        const sVal = parseInt(document.getElementById(`slaDays_${idx}`)?.value, 10);
+        const wVal = parseInt(document.getElementById(`warnDays_${idx}`)?.value, 10);
+        if (!isNaN(sVal) && sVal >= 1) c.slaDays = sVal;
+        if (!isNaN(wVal) && wVal >= 1) c.warningDays = wVal;
+      });
+      recordSystemLog('USER_MGMT', 'ปรับปรุงค่ากำหนดกรอบเวลา SLA');
+      saveState();
+      refreshAllViews();
+      showToast('บันทึกการตั้งค่ากรอบเวลา SLA เรียบร้อยแล้ว', 'success');
+    }
+
+    function addHoliday() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const d = document.getElementById('newHolidayDate')?.value;
+      const name = document.getElementById('newHolidayName')?.value.trim();
+      if (!d || !name) {
+        showToast('กรุณาระบุวันที่และชื่อวันหยุดราชการให้ครบถ้วน', 'error');
+        return;
+      }
+      if (!appState.holidays) appState.holidays = [];
+      appState.holidays.push({ date: d, name });
+      appState.holidays.sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('newHolidayDate').value = '';
+      document.getElementById('newHolidayName').value = '';
+      recordSystemLog('USER_MGMT', `เพิ่มวันหยุดราชการ: ${formatThaiDate(d)} (${name})`);
+      saveState();
+      renderSettingsView();
+      refreshAllViews();
+      showToast('เพิ่มวันหยุดราชการเรียบร้อยแล้ว', 'success');
+    }
+
+    function removeHoliday(idx) {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const removed = (appState.holidays || []).splice(idx, 1)[0];
+      if (removed) {
+        recordSystemLog('USER_MGMT', `ลบวันหยุดราชการ: ${formatThaiDate(removed.date)} (${removed.name})`);
+      }
+      saveState();
+      renderSettingsView();
+      refreshAllViews();
+      showToast('ลบรายการวันหยุดเรียบร้อยแล้ว', 'info');
+    }
+
+    function onSettingsChecklistFormChange() {
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const purposes = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      const pSel = document.getElementById('cfgChecklistPurpose');
+      if (pSel) {
+        pSel.innerHTML = purposes.map(p => `<option value="${p}">${p}</option>`).join('');
+      }
+      renderSettingsChecklistEditor();
+    }
+
+    function renderSettingsChecklistEditor() {
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const purpose = document.getElementById('cfgChecklistPurpose')?.value || '';
+      const key = `${ft}::${purpose}`;
+      const list = appState.purposeChecklists[key] || DEFAULT_PURPOSE_CHECKLISTS[key] || [];
+      const box = document.getElementById('cfgChecklistItemsList');
       if (!box) return;
-      box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-      if (type === 'error') {
-        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-        box.innerHTML = `<div class="font-heading font-bold text-rose-800 mb-0.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>${title}</div><div>${detail}</div>`;
-      } else {
-        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-        box.innerHTML = `<div class="font-heading font-bold text-emerald-800 mb-0.5"><i class="fa-solid fa-circle-check mr-1"></i>${title}</div><div>${detail}</div>`;
+      if (list.length === 0) {
+        box.innerHTML = `<div class="text-slate-400 py-2 text-center">ยังไม่มีรายการเอกสารมาตรฐานสำหรับหัวข้อนี้</div>`;
+        return;
       }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+          <span>${idx + 1}. ${item}</span>
+          <button type="button" onclick="removeMasterChecklistItem(${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `).join('');
     }
 
-    function buildSupabasePayload() {
-      const clone = JSON.parse(JSON.stringify(appState));
-      if (clone.supabaseConfig) {
-        clone.supabaseConfig = { url: clone.supabaseConfig.url, anonKey: '' };
+    function addMasterChecklistItem() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const purpose = document.getElementById('cfgChecklistPurpose')?.value || '';
+      const inp = document.getElementById('cfgNewChecklistItemInput');
+      if (!inp || !inp.value.trim()) return;
+      const key = `${ft}::${purpose}`;
+      if (!appState.purposeChecklists[key]) {
+        appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
       }
-      return clone;
+      appState.purposeChecklists[key].push(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderSettingsChecklistEditor();
+      showToast('เพิ่มรายการเอกสารมาตรฐานเรียบร้อยแล้ว', 'success');
+    }
+
+    function removeMasterChecklistItem(idx) {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const purpose = document.getElementById('cfgChecklistPurpose')?.value || '';
+      const key = `${ft}::${purpose}`;
+      if (!appState.purposeChecklists[key]) {
+        appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
+      }
+      appState.purposeChecklists[key].splice(idx, 1);
+      saveState();
+      renderSettingsChecklistEditor();
+      showToast('ลบรายการเอกสารมาตรฐานแล้ว', 'info');
+    }
+
+    function copyEmbeddedSupabaseSnippet() {
+      const url = normalizeSupabaseProjectUrl(document.getElementById('cfgSupabaseUrl')?.value || appState.supabaseConfig?.url || '');
+      const key = (document.getElementById('cfgSupabaseKey')?.value || appState.supabaseConfig?.anonKey || '').trim();
+      if (!url || !key) {
+        showToast('กรุณากรอก Supabase URL และ Anon Key ก่อนคัดลอกโค้ด', 'error');
+        return;
+      }
+      const snippet = `    const EMBEDDED_SUPABASE_URL = '${url}';\n    const EMBEDDED_SUPABASE_ANON_KEY = '${key}';`;
+      const ta = document.createElement('textarea');
+      ta.value = snippet;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('คัดลอกโค้ดค่าเชื่อมต่อ Supabase แล้ว นำไปวางแทนที่ในไฟล์ index.html บน GitHub ได้เลย', 'success');
     }
 
     async function testAndConnectSupabase() {
-      const url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '');
+      const url = normalizeSupabaseProjectUrl(document.getElementById('cfgSupabaseUrl').value);
       const key = document.getElementById('cfgSupabaseKey').value.trim();
+      if (url) document.getElementById('cfgSupabaseUrl').value = url;
+
       if (!url || !key) {
         showSupabaseDiagnostic('error', 'ข้อมูลไม่ครบถ้วน', 'กรุณากรอก Supabase Project URL และ Anon Public Key ให้ครบถ้วน');
         showToast('กรุณากรอก Supabase URL และ Anon Key ให้ครบถ้วน', 'error');
         return;
       }
-      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
-        showSupabaseDiagnostic('error', 'รูปแบบ Project URL ไม่ถูกต้อง', 'ต้องเป็นลิงก์รูปแบบ <code>https://xxxxxxxxxxxx.supabase.co</code> (คัดลอกจาก Project Settings → API → Project URL)');
+      if (!/^https?:\/\/[^\s/]+$/i.test(url)) {
+        showSupabaseDiagnostic('error', 'รูปแบบ Project URL ไม่ถูกต้อง', 'กรุณากรอกลิงก์รูปแบบ <code>https://xxxxxxxxxxxx.supabase.co</code> (คัดลอกจากหน้า Supabase → <strong>Project Settings → Data API / API</strong>)');
         showToast('รูปแบบ Supabase Project URL ไม่ถูกต้อง', 'error');
         return;
       }
@@ -5326,30 +5553,33 @@ grant all on table public.pp_system_store to anon, authenticated;`;
         showToast('เชื่อมต่อและซิงค์ข้อมูลขึ้น Supabase สำเร็จ!', 'success');
       } catch (err) {
         console.error('Supabase connection detail:', err);
-        const rawMsg = (err && (err.message || err.details || err.hint)) ? String(err.message || err.details || err.hint) : 'Unknown error';
-        const code = err && err.code ? String(err.code) : '';
-        let hintText = `รายละเอียดจากระบบ: <code>${rawMsg}</code>`;
-
-        if (code === '42P01' || rawMsg.includes('does not exist') || rawMsg.includes('schema cache')) {
-          hintText = '<strong>ยังไม่ได้สร้างตาราง <code>pp_system_store</code></strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปวางในหน้า Supabase → <strong>SQL Editor</strong> → กด <strong>Run</strong> จากนั้นกดเชื่อมต่ออีกครั้ง';
-        } else if (code === '42501' || rawMsg.toLowerCase().includes('row-level security') || rawMsg.toLowerCase().includes('permission denied')) {
-          hintText = '<strong>ติดสิทธิ์ความปลอดภัย (RLS Policy)</strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปรันใน Supabase → <strong>SQL Editor</strong> เพื่อเปิดสิทธิ์ให้ <code>anon</code> อ่าน/เขียนตารางได้';
-        } else if (rawMsg.toLowerCase().includes('invalid api key') || rawMsg.toLowerCase().includes('jwt')) {
-          hintText = '<strong>Anon Public Key ไม่ถูกต้อง</strong> — กรุณาคัดลอกคีย์จากหน้า Supabase → <strong>Project Settings → API</strong> ช่อง <code>anon public</code> มาวางใหม่อีกครั้ง';
-        } else if (rawMsg.toLowerCase().includes('failed to fetch') || rawMsg.toLowerCase().includes('networkerror')) {
-          hintText = '<strong>ไม่สามารถติดต่อเซิร์ฟเวอร์ Supabase ได้</strong> — กรุณาตรวจสอบว่า Project URL ถูกต้อง และโปรเจกต์บน Supabase ไม่ได้อยู่ในสถานะ Paused';
-        }
-
-        showSupabaseDiagnostic('error', `เชื่อมต่อ Supabase ไม่สำเร็จ ${code ? `(Code: ${code})` : ''}`, hintText);
+        explainSupabaseError(err, 'เชื่อมต่อ Supabase ');
         showToast('เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาดูคำแนะนำในกรอบสีแดง', 'error');
       }
     }
 
     async function pullFromSupabaseManual() {
-      const url = (document.getElementById('cfgSupabaseUrl')?.value || appState.supabaseConfig?.url || '').trim().replace(/\/+$/, '');
+      const url = normalizeSupabaseProjectUrl(document.getElementById('cfgSupabaseUrl')?.value || appState.supabaseConfig?.url || '');
       const key = (document.getElementById('cfgSupabaseKey')?.value || appState.supabaseConfig?.anonKey || '').trim();
-      if (!url || !key || !window.supabase) {
+      if (url && document.getElementById('cfgSupabaseUrl')) {
+        document.getElementById('cfgSupabaseUrl').value = url;
+      }
+
+      if (!url || !key) {
+        showSupabaseDiagnostic('error', 'ยังไม่ได้ระบุข้อมูลเชื่อมต่อ', 'กรุณากรอก Supabase Project URL และ Anon Public Key ด้านบนก่อนกดดึงข้อมูล');
         showToast('กรุณากรอก Supabase URL และ Anon Key ก่อนดึงข้อมูล', 'error');
+        return;
+      }
+      if (!/^https?:\/\/[^\s/]+$/i.test(url)) {
+        showSupabaseDiagnostic('error', 'รูปแบบ Project URL ไม่ถูกต้อง', 'กรุณากรอกลิงก์รูปแบบ <code>https://xxxxxxxxxxxx.supabase.co</code>');
+        return;
+      }
+      if (key.startsWith('sb_secret_') || key.includes('service_role')) {
+        showSupabaseDiagnostic('error', 'ห้ามใช้ Secret / Service Role Key', 'กรุณาใช้คีย์ <strong>anon public</strong> (ขึ้นต้นด้วย <code>eyJ...</code> หรือ <code>sb_publishable_...</code>) แทน');
+        return;
+      }
+      if (!window.supabase) {
+        showSupabaseDiagnostic('error', 'ไม่สามารถโหลดไลบรารี Supabase ได้', 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
         return;
       }
       try {
@@ -5362,7 +5592,8 @@ grant all on table public.pp_system_store to anon, authenticated;`;
 
         if (error) throw error;
         if (!data || !data.payload) {
-          showSupabaseDiagnostic('error', 'ยังไม่พบข้อมูลในฐานข้อมูล Supabase', 'ตาราง <code>pp_system_store</code> ยังไม่มีข้อมูลบันทึกไว้ กรุณากดปุ่ม <strong>"เชื่อมต่อและบันทึกขึ้น Supabase"</strong> ทางซ้ายมือเพื่อส่งข้อมูลชุดแรกขึ้นไปก่อน');
+          showSupabaseDiagnostic('error', 'ยังไม่พบข้อมูลในฐานข้อมูล Supabase', 'เชื่อมต่อตาราง <code>pp_system_store</code> สำเร็จแล้ว แต่ยังไม่มีข้อมูลบันทึกอยู่ในฐานข้อมูล กรุณากดปุ่ม <strong>"เชื่อมต่อและบันทึกขึ้น Supabase"</strong> ทางซ้ายมือเพื่อส่งข้อมูลชุดแรกขึ้นไปก่อน');
+          showToast('ยังไม่พบข้อมูลใน Supabase กรุณากดบันทึกขึ้น Supabase ก่อน', 'info');
           return;
         }
         const savedCfg = { url, anonKey: key };
@@ -5373,12 +5604,12 @@ grant all on table public.pp_system_store to anon, authenticated;`;
         document.getElementById('sbStatusText').textContent = 'Supabase Connected';
         applySavedLogoAcrossSystem();
         refreshAllViews();
-        showSupabaseDiagnostic('success', 'ดึงข้อมูลล่าสุดจาก Supabase สำเร็จ!', `อัปเดตข้อมูลล่าสุดเมื่อ: ${data.updated_at || '-'}`);
+        showSupabaseDiagnostic('success', 'ดึงข้อมูลล่าสุดจาก Supabase สำเร็จ!', `พบคำร้องทั้งหมด ${appState.requests.length} รายการ (อัปเดตล่าสุดเมื่อ: ${data.updated_at || '-'})`);
         showToast('ดึงข้อมูลล่าสุดจาก Supabase เรียบร้อยแล้ว', 'success');
       } catch (err) {
-        const msg = err && err.message ? err.message : 'ไม่สามารถดึงข้อมูลได้';
-        showSupabaseDiagnostic('error', 'ดึงข้อมูลจาก Supabase ไม่สำเร็จ', `<code>${msg}</code>`);
-        showToast('ดึงข้อมูลจาก Supabase ไม่สำเร็จ', 'error');
+        console.error('Supabase pull error:', err);
+        explainSupabaseError(err, 'ดึงข้อมูลจาก Supabase ');
+        showToast('ดึงข้อมูลจาก Supabase ไม่สำเร็จ กรุณาดูรายละเอียดในกรอบสีแดง', 'error');
       }
     }
 
