@@ -1028,208 +1028,16 @@
                   <input type="text" id="cfgSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
                 </div>
                 <div>
-                  <label class="block font-heading font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
-                  <input type="password" id="cfgSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+                  <label class="block font-heading font-semibold text-slate-700 mb-1">Supabase Anon Public Key (ขึ้นต้นด้วย eyJ... หรือ sb_publishable_...)</label>
+                  <input type="password" id="cfgSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6... หรือ sb_publishable_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
                 </div>
-                <button type="button" onclick="testAndConnectSupabase()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold shadow">
-                  <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>เชื่อมต่อและซิงค์ข้อมูลขึ้น Supabase
-                </button>
-              </div>
-
-              <!-- SLA Days Config -->
-              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-                <h3 class="font-heading font-bold text-sm text-[#0B2545] border-b border-slate-100 pb-2"><i class="fa-solid fa-stopwatch text-amber-600 mr-1.5"></i>ตั้งค่ากรอบเวลา (SLA) และจุดแจ้งเตือนล่วงหน้า</h3>
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50 text-slate-600 font-heading">
-                      <th class="py-2 px-3">แบบ</th>
-                      <th class="py-2 px-3">ชื่อคำร้อง</th>
-                      <th class="py-2 px-3">SLA (วัน)</th>
-                      <th class="py-2 px-3">เตือนล่วงหน้า</th>
-                    </tr>
-                  </thead>
-                  <tbody id="slaConfigTableBody" class="divide-y divide-slate-100"></tbody>
-                </table>
-                <button type="button" onclick="saveSlaConfigs()" class="w-full py-2 rounded-xl bg-[#0B2545] text-white font-heading font-semibold">บันทึกกรอบเวลา SLA</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <!-- Holiday Calendar -->
-              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-                <h3 class="font-heading font-bold text-sm text-[#0B2545] border-b border-slate-100 pb-2"><i class="fa-regular fa-calendar-xmark text-rose-600 mr-1.5"></i>ปฏิทินวันหยุดราชการ (ข้ามการนับ SLA อัตโนมัติ)</h3>
-                <div class="flex gap-2">
-                  <input type="date" id="newHolidayDate" class="px-3 py-2 rounded-xl border border-slate-300" />
-                  <input type="text" id="newHolidayName" placeholder="ชื่อวันหยุดราชการ..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300" />
-                  <button type="button" onclick="addHoliday()" class="px-4 py-2 rounded-xl bg-[#0B2545] text-white font-heading font-semibold">เพิ่ม</button>
-                </div>
-                <div id="holidayListContainer" class="divide-y divide-slate-100 max-h-56 overflow-y-auto border border-slate-100 rounded-xl"></div>
-              </div>
-
-              <!-- Master Checklist Editor -->
-              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-                <h3 class="font-heading font-bold text-sm text-[#0B2545] border-b border-slate-100 pb-2"><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>จัดการแม่แบบเช็คลิสต์เอกสารประกอบตามประเภทคำร้อง</h3>
+                <div id="supabaseDiagnosticBox" class="hidden p-3 rounded-xl border text-[11px] leading-relaxed"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select id="cfgChecklistFormType" onchange="onSettingsChecklistFormChange()" class="px-3 py-2 rounded-xl border border-slate-300 font-heading bg-slate-50">
-                    <option value="ภ.พ.01">ภ.พ.01</option>
-                    <option value="ภ.พ.08">ภ.พ.08</option>
-                    <option value="ภ.พ.09">ภ.พ.09</option>
-                    <option value="อื่นๆ">อื่นๆ</option>
-                  </select>
-                  <select id="cfgChecklistPurpose" onchange="renderSettingsChecklistEditor()" class="px-3 py-2 rounded-xl border border-slate-300 font-heading bg-slate-50"></select>
-                </div>
-                <div class="flex gap-2">
-                  <input type="text" id="cfgNewChecklistItemInput" placeholder="เพิ่มรายการเอกสารมาตรฐาน..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300" />
-                  <button type="button" onclick="addMasterChecklistItem()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-heading font-semibold">เพิ่มรายการ</button>
-                </div>
-                <div id="cfgChecklistItemsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Section C: System & Authentication Audit Logs -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h2 class="font-heading text-base font-bold text-[#0B2545] flex items-center gap-2">
-                  <i class="fa-solid fa-clipboard-list text-indigo-600"></i>
-                  <span>ประวัติการใช้งานระบบและ Audit Log</span>
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">บันทึกประวัติการเข้า-ออกจากระบบ การจัดการบัญชีผู้ใช้ และการอัปเดตความคืบหน้าคำร้องทั้งหมด</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <select id="adminLogCategoryFilter" onchange="renderAdminLogsTable()" class="px-3 py-2 rounded-xl border border-slate-300 font-heading bg-slate-50">
-                  <option value="ALL">ทุกประเภท LOG</option>
-                  <option value="AUTH">เข้า-ออกจากระบบ (Auth Log)</option>
-                  <option value="USER_MGMT">จัดการบัญชีผู้ใช้ (User Admin)</option>
-                  <option value="REQUEST_AUDIT">อัปเดตสถานะคำร้อง (Request Log)</option>
-                </select>
-                <div class="relative">
-                  <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
-                  <input type="text" id="adminLogSearchInput" oninput="renderAdminLogsTable()" placeholder="ค้นหาชื่อผู้ทำรายการ, เลขคำร้อง..." class="pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs w-52" />
-                </div>
-                <button type="button" onclick="exportSystemLogsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-semibold shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-csv"></i><span>ส่งออก LOG CSV</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-100 rounded-xl">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
-                  <tr>
-                    <th class="py-2.5 px-3 w-40">วัน-เวลา</th>
-                    <th class="py-2.5 px-3 w-40">หมวดหมู่</th>
-                    <th class="py-2.5 px-3 w-48">ผู้ดำเนินการ</th>
-                    <th class="py-2.5 px-3">รายละเอียดเหตุการณ์ (Event Detail)</th>
-                  </tr>
-                </thead>
-                <tbody id="adminLogsTableBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Section D: Admin-Only Confidential Satisfaction Evaluator Log -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h2 class="font-heading text-base font-bold text-[#0B2545] flex items-center gap-2">
-                  <i class="fa-solid fa-user-secret text-amber-600"></i>
-                  <span>บัญชีรายละเอียดผู้ประเมินความพึงพอใจ (เฉพาะผู้ดูแลระบบ)</span>
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">ข้อมูลปกปิดรายชื่อผู้ประเมิน เพื่อความเป็นกลางในการประเมินผลการปฏิบัติงาน (เข้าถึงได้เฉพาะ Admin เท่านั้น)</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <select id="adminGeccStarFilter" onchange="renderAdminGeccRatingsTable()" class="px-3 py-2 rounded-xl border border-slate-300 font-heading bg-slate-50">
-                  <option value="ALL">ทุกระดับคะแนน (1 - 5 ดาว)</option>
-                  <option value="5">เฉพาะ 5 ดาว (พึงพอใจมากที่สุด)</option>
-                  <option value="4">เฉพาะ 4 ดาว (พึงพอใจมาก)</option>
-                  <option value="3">เฉพาะ 3 ดาว (พึงพอใจปานกลาง)</option>
-                  <option value="2">เฉพาะ 2 ดาว (พึงพอใจน้อย)</option>
-                  <option value="1">เฉพาะ 1 ดาว (ควรปรับปรุง)</option>
-                </select>
-                <button type="button" onclick="exportAdminGeccFullCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-semibold shadow flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-csv"></i><span>ส่งออกรายชื่อผู้ประเมิน CSV</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto max-h-[360px] overflow-y-auto border border-slate-100 rounded-xl">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
-                  <tr>
-                    <th class="py-2.5 px-3 text-center w-12">ที่</th>
-                    <th class="py-2.5 px-3">เลขคำร้อง</th>
-                    <th class="py-2.5 px-3">วันที่รับเรื่อง / ประเมิน</th>
-                    <th class="py-2.5 px-3">แบบ / วัตถุประสงค์</th>
-                    <th class="py-2.5 px-3">ผู้ประกอบการ / ผู้ประเมิน</th>
-                    <th class="py-2.5 px-3 text-center">คะแนนประเมิน</th>
-                    <th class="py-2.5 px-3">ระดับความพึงพอใจ</th>
-                    <th class="py-2.5 px-3">ข้อเสนอแนะเพิ่มเติม</th>
-                  </tr>
-                </thead>
-                <tbody id="adminGeccTableBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Section E: Database Backup & Restore (.json / Local & Google Drive) -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h2 class="font-heading text-base font-bold text-[#0B2545] flex items-center gap-2">
-                  <i class="fa-solid fa-floppy-disk text-blue-600"></i>
-                  <span>สำรองและกู้คืนฐานข้อมูลระบบ (.json)</span>
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">ดาวน์โหลดไฟล์สำรองข้อมูลทั้งหมดเก็บไว้ในเครื่อง ส่งขึ้น Google Drive หรือนำเข้าไฟล์สำรองเพื่อกู้คืนข้อมูล (เฉพาะ Admin)</p>
-              </div>
-              <span id="lastBackupStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-heading text-[11px]">
-                <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>พร้อมสำรองข้อมูลทั้งหมด
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <!-- Local JSON Download -->
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
-                <div class="space-y-1">
-                  <div class="font-heading font-bold text-[#0B2545] flex items-center gap-1.5">
-                    <i class="fa-solid fa-download text-blue-600"></i>
-                    <span>สำรองข้อมูลลงเครื่อง (.json)</span>
-                  </div>
-                  <p class="text-[11px] text-slate-500 leading-relaxed">ส่งออกข้อมูลคำร้อง บัญชีผู้ใช้ ประวัติการแจ้งเตือน และค่าตั้งค่าทั้งหมดเป็นไฟล์ .json</p>
-                </div>
-                <button type="button" onclick="downloadDatabaseBackupJson()" class="w-full py-2 px-3 rounded-xl bg-[#0B2545] hover:bg-[#13315C] text-white font-heading font-bold shadow-xs transition">
-                  <i class="fa-solid fa-file-arrow-down text-amber-400 mr-1.5"></i>ดาวน์โหลดไฟล์สำรอง (.json)
-                </button>
-              </div>
-
-              <!-- Google Drive JSON Backup -->
-              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-col justify-between space-y-3">
-                <div class="space-y-1">
-                  <div class="font-heading font-bold text-emerald-950 flex items-center gap-1.5">
-                    <i class="fa-brands fa-google-drive text-emerald-600"></i>
-                    <span>สำรองข้อมูลขึ้น Google Drive</span>
-                  </div>
-                  <p class="text-[11px] text-emerald-800/80 leading-relaxed">บันทึกไฟล์สำรอง .json ไปยังโฟลเดอร์ Google Drive ที่เชื่อมต่อไว้ (หรือดาวน์โหลดไฟล์อัตโนมัติ)</p>
-                </div>
-                <button type="button" onclick="backupDatabaseToGoogleDrive()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold shadow-xs transition">
-                  <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>สำรองขึ้น Google Drive
-                </button>
-              </div>
-
-              <!-- Restore from JSON -->
-              <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-col justify-between space-y-3">
-                <div class="space-y-1">
-                  <div class="font-heading font-bold text-amber-950 flex items-center gap-1.5">
-                    <i class="fa-solid fa-upload text-amber-600"></i>
-                    <span>กู้คืนฐานข้อมูลจากไฟล์ (.json)</span>
-                  </div>
-                  <p class="text-[11px] text-amber-900/80 leading-relaxed">เลือกไฟล์สำรอง .json ที่เคยบันทึกไว้เพื่อนำเข้าและกู้คืนข้อมูลทั้งหมดกลับเข้าสู่ระบบ</p>
-                </div>
-                <div>
-                  <input type="file" id="restoreBackupFileInput" accept=".json,application/json" onchange="handleRestoreBackupFileSelect(event)" class="hidden" />
-                  <button type="button" onclick="document.getElementById('restoreBackupFileInput').click()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B2545] font-heading font-bold shadow-xs transition">
-                    <i class="fa-solid fa-file-import mr-1.5"></i>เลือกไฟล์ .json เพื่อกู้คืน
+                  <button type="button" onclick="testAndConnectSupabase()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-bold shadow">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>เชื่อมต่อและบันทึกขึ้น Supabase
+                  </button>
+                  <button type="button" onclick="pullFromSupabaseManual()" class="w-full py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0B2545] border border-blue-200 font-heading font-bold">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>ดึงข้อมูลล่าสุดจาก Supabase
                   </button>
                 </div>
               </div>
@@ -5430,9 +5238,24 @@
     }
 
     function copySupabaseSql() {
-      const sql = `create table if not exists pp_system_store (id text primary key, payload jsonb not null, updated_at timestamptz default now());
-alter table pp_system_store enable row level security;
-create policy "Allow all access" on pp_system_store for all using (true) with check (true);`;
+      const sql = `create table if not exists public.pp_system_store (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table public.pp_system_store enable row level security;
+
+drop policy if exists "Allow all access" on public.pp_system_store;
+create policy "Allow all access"
+on public.pp_system_store
+for all
+to anon, authenticated
+using (true)
+with check (true);
+
+grant usage on schema public to anon, authenticated;
+grant all on table public.pp_system_store to anon, authenticated;`;
       const ta = document.createElement('textarea');
       ta.value = sql;
       document.body.appendChild(ta);
@@ -5442,33 +5265,124 @@ create policy "Allow all access" on pp_system_store for all using (true) with ch
       showToast('คัดลอกสคริปต์ SQL สำหรับ Supabase เรียบร้อยแล้ว', 'success');
     }
 
-    async function testAndConnectSupabase() {
-      const url = document.getElementById('cfgSupabaseUrl').value.trim();
-      const key = document.getElementById('cfgSupabaseKey').value.trim();
-      if (!url || !key) {
-        showToast('กรุณากรอก Supabase URL และ Anon Key ให้ครบถ้วน', 'error');
-        return;
-      }
-      if (!window.supabase) {
-        showToast('ไม่สามารถโหลดไลบรารี Supabase ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต', 'error');
-        return;
-      }
-      appState.supabaseConfig = { url, anonKey: key };
-      try {
-        supabaseClient = window.supabase.createClient(url, key);
-        const { error } = await supabaseClient.from('pp_system_store').upsert({ id: 'buayai_main', payload: appState, updated_at: new Date().toISOString() });
-        if (error) throw error;
-        document.getElementById('sbStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-        document.getElementById('sbStatusText').textContent = 'Supabase Connected';
-        saveState();
-        showToast('เชื่อมต่อและซิงค์ข้อมูลขึ้น Supabase สำเร็จ!', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('ไม่สามารถเชื่อมต่อ Supabase ได้ กรุณาตรวจสอบ URL/Key หรือตารางในฐานข้อมูล', 'error');
+    function showSupabaseDiagnostic(type, title, detail) {
+      const box = document.getElementById('supabaseDiagnosticBox');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        box.innerHTML = `<div class="font-heading font-bold text-rose-800 mb-0.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>${title}</div><div>${detail}</div>`;
+      } else {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        box.innerHTML = `<div class="font-heading font-bold text-emerald-800 mb-0.5"><i class="fa-solid fa-circle-check mr-1"></i>${title}</div><div>${detail}</div>`;
       }
     }
 
-    async function syncToSupabaseBackground() {
+    function buildSupabasePayload() {
+      const clone = JSON.parse(JSON.stringify(appState));
+      if (clone.supabaseConfig) {
+        clone.supabaseConfig = { url: clone.supabaseConfig.url, anonKey: '' };
+      }
+      return clone;
+    }
+
+    async function testAndConnectSupabase() {
+      const url = document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('cfgSupabaseKey').value.trim();
+      if (!url || !key) {
+        showSupabaseDiagnostic('error', 'ข้อมูลไม่ครบถ้วน', 'กรุณากรอก Supabase Project URL และ Anon Public Key ให้ครบถ้วน');
+        showToast('กรุณากรอก Supabase URL และ Anon Key ให้ครบถ้วน', 'error');
+        return;
+      }
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
+        showSupabaseDiagnostic('error', 'รูปแบบ Project URL ไม่ถูกต้อง', 'ต้องเป็นลิงก์รูปแบบ <code>https://xxxxxxxxxxxx.supabase.co</code> (คัดลอกจาก Project Settings → API → Project URL)');
+        showToast('รูปแบบ Supabase Project URL ไม่ถูกต้อง', 'error');
+        return;
+      }
+      if (key.startsWith('sb_secret_') || key.includes('service_role')) {
+        showSupabaseDiagnostic('error', 'ห้ามใช้ Secret / Service Role Key ในหน้าเว็บ', 'Supabase บล็อกการใช้คีย์ลับบนเบราว์เซอร์ กรุณาใช้คีย์ <strong>anon public</strong> (ขึ้นต้นด้วย <code>eyJ...</code> หรือ <code>sb_publishable_...</code>) แทน');
+        showToast('กรุณาใช้คีย์ anon public (ห้ามใช้ secret key)', 'error');
+        return;
+      }
+      if (!window.supabase) {
+        showSupabaseDiagnostic('error', 'ไม่สามารถโหลดไลบรารี Supabase ได้', 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือรีเฟรชหน้าเว็บใหม่อีกครั้ง');
+        showToast('ไม่สามารถโหลดไลบรารี Supabase ได้', 'error');
+        return;
+      }
+
+      appState.supabaseConfig = { url, anonKey: key };
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+        const { error } = await supabaseClient
+          .from('pp_system_store')
+          .upsert({ id: 'buayai_main', payload: buildSupabasePayload(), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+
+        if (error) throw error;
+
+        document.getElementById('sbStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        document.getElementById('sbStatusText').textContent = 'Supabase Connected';
+        saveState();
+        showSupabaseDiagnostic('success', 'เชื่อมต่อและซิงค์ข้อมูลขึ้น Supabase สำเร็จ!', 'ข้อมูลคำร้อง บัญชีผู้ใช้ และค่าตั้งค่าทั้งหมดถูกบันทึกลงตาราง <code>pp_system_store</code> เรียบร้อยแล้ว');
+        showToast('เชื่อมต่อและซิงค์ข้อมูลขึ้น Supabase สำเร็จ!', 'success');
+      } catch (err) {
+        console.error('Supabase connection detail:', err);
+        const rawMsg = (err && (err.message || err.details || err.hint)) ? String(err.message || err.details || err.hint) : 'Unknown error';
+        const code = err && err.code ? String(err.code) : '';
+        let hintText = `รายละเอียดจากระบบ: <code>${rawMsg}</code>`;
+
+        if (code === '42P01' || rawMsg.includes('does not exist') || rawMsg.includes('schema cache')) {
+          hintText = '<strong>ยังไม่ได้สร้างตาราง <code>pp_system_store</code></strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปวางในหน้า Supabase → <strong>SQL Editor</strong> → กด <strong>Run</strong> จากนั้นกดเชื่อมต่ออีกครั้ง';
+        } else if (code === '42501' || rawMsg.toLowerCase().includes('row-level security') || rawMsg.toLowerCase().includes('permission denied')) {
+          hintText = '<strong>ติดสิทธิ์ความปลอดภัย (RLS Policy)</strong> — กรุณากดปุ่ม <em>"คัดลอก SQL สร้างตาราง"</em> ด้านบน แล้วนำไปรันใน Supabase → <strong>SQL Editor</strong> เพื่อเปิดสิทธิ์ให้ <code>anon</code> อ่าน/เขียนตารางได้';
+        } else if (rawMsg.toLowerCase().includes('invalid api key') || rawMsg.toLowerCase().includes('jwt')) {
+          hintText = '<strong>Anon Public Key ไม่ถูกต้อง</strong> — กรุณาคัดลอกคีย์จากหน้า Supabase → <strong>Project Settings → API</strong> ช่อง <code>anon public</code> มาวางใหม่อีกครั้ง';
+        } else if (rawMsg.toLowerCase().includes('failed to fetch') || rawMsg.toLowerCase().includes('networkerror')) {
+          hintText = '<strong>ไม่สามารถติดต่อเซิร์ฟเวอร์ Supabase ได้</strong> — กรุณาตรวจสอบว่า Project URL ถูกต้อง และโปรเจกต์บน Supabase ไม่ได้อยู่ในสถานะ Paused';
+        }
+
+        showSupabaseDiagnostic('error', `เชื่อมต่อ Supabase ไม่สำเร็จ ${code ? `(Code: ${code})` : ''}`, hintText);
+        showToast('เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาดูคำแนะนำในกรอบสีแดง', 'error');
+      }
+    }
+
+    async function pullFromSupabaseManual() {
+      const url = (document.getElementById('cfgSupabaseUrl')?.value || appState.supabaseConfig?.url || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('cfgSupabaseKey')?.value || appState.supabaseConfig?.anonKey || '').trim();
+      if (!url || !key || !window.supabase) {
+        showToast('กรุณากรอก Supabase URL และ Anon Key ก่อนดึงข้อมูล', 'error');
+        return;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+        const { data, error } = await supabaseClient
+          .from('pp_system_store')
+          .select('payload, updated_at')
+          .eq('id', 'buayai_main')
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data || !data.payload) {
+          showSupabaseDiagnostic('error', 'ยังไม่พบข้อมูลในฐานข้อมูล Supabase', 'ตาราง <code>pp_system_store</code> ยังไม่มีข้อมูลบันทึกไว้ กรุณากดปุ่ม <strong>"เชื่อมต่อและบันทึกขึ้น Supabase"</strong> ทางซ้ายมือเพื่อส่งข้อมูลชุดแรกขึ้นไปก่อน');
+          return;
+        }
+        const savedCfg = { url, anonKey: key };
+        appState = normalizeAppState(data.payload);
+        appState.supabaseConfig = savedCfg;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        document.getElementById('sbStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        document.getElementById('sbStatusText').textContent = 'Supabase Connected';
+        applySavedLogoAcrossSystem();
+        refreshAllViews();
+        showSupabaseDiagnostic('success', 'ดึงข้อมูลล่าสุดจาก Supabase สำเร็จ!', `อัปเดตข้อมูลล่าสุดเมื่อ: ${data.updated_at || '-'}`);
+        showToast('ดึงข้อมูลล่าสุดจาก Supabase เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'ไม่สามารถดึงข้อมูลได้';
+        showSupabaseDiagnostic('error', 'ดึงข้อมูลจาก Supabase ไม่สำเร็จ', `<code>${msg}</code>`);
+        showToast('ดึงข้อมูลจาก Supabase ไม่สำเร็จ', 'error');
+      }
+    }
+
+    async function syncToSupabaseBackground(pullFirst = false) {
       if (!supabaseClient && appState.supabaseConfig?.url && appState.supabaseConfig?.anonKey && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(appState.supabaseConfig.url, appState.supabaseConfig.anonKey);
@@ -5476,7 +5390,25 @@ create policy "Allow all access" on pp_system_store for all using (true) with ch
       }
       if (supabaseClient) {
         try {
-          await supabaseClient.from('pp_system_store').upsert({ id: 'buayai_main', payload: appState, updated_at: new Date().toISOString() });
+          if (pullFirst) {
+            const { data, error } = await supabaseClient
+              .from('pp_system_store')
+              .select('payload')
+              .eq('id', 'buayai_main')
+              .maybeSingle();
+            if (!error && data && data.payload) {
+              const savedCfg = { ...appState.supabaseConfig };
+              appState = normalizeAppState(data.payload);
+              appState.supabaseConfig = savedCfg;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              applySavedLogoAcrossSystem();
+              applyDemoLoginVisibility();
+            }
+          } else {
+            await supabaseClient
+              .from('pp_system_store')
+              .upsert({ id: 'buayai_main', payload: buildSupabasePayload(), updated_at: new Date().toISOString() }, { onConflict: 'id' });
+          }
           document.getElementById('sbStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
           document.getElementById('sbStatusText').textContent = 'Supabase Connected';
         } catch (e) {}
@@ -6045,11 +5977,11 @@ create policy "Allow all access" on pp_system_store for all using (true) with ch
       }, 3400);
     }
 
-    window.onload = function () {
+    window.onload = async function () {
       updateHeaderDateDisplay();
       applySavedLogoAcrossSystem();
       applyDemoLoginVisibility();
-      syncToSupabaseBackground();
+      await syncToSupabaseBackground(true);
       handleQrCodeAutoOpenFromUrl();
 
       document.addEventListener('keydown', function (ev) {
