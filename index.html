@@ -2706,6 +2706,1657 @@
       );
     }
 
+    function completeLogin(user) {
+      currentUser = user;
+      document.getElementById('headerUserName').textContent = user.fullName;
+      document.getElementById('headerUserRole').textContent = `${user.position || user.role} (${user.role}) • ${user.code}`;
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      recordSystemLog('AUTH', `เข้าสู่ระบบสำเร็จ (Role: ${user.role})`);
+      saveState();
+      updateEmailOutboxBadge();
+      updateLineOutboxBadge();
+      switchTab('dashboard');
+      refreshAllViews();
+      showToast(`ยินดีต้อนรับ ${user.fullName} เข้าสู่ระบบ`, 'success');
+    }
+
+    function logoutUser() {
+      if (currentUser) {
+        recordSystemLog('AUTH', `ออกจากระบบ (${currentUser.username})`);
+        saveState();
+      }
+      currentUser = null;
+      const uInp = document.getElementById('loginUsername');
+      const pInp = document.getElementById('loginPassword');
+      if (uInp) uInp.value = '';
+      if (pInp) pInp.value = '';
+
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      applyDemoLoginVisibility();
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TAB NAVIGATION & GLOBAL VIEW REFRESH
+    // -----------------------------------------------------------------------
+    let activeMainTab = 'dashboard';
+
+    function switchTab(tabName) {
+      activeMainTab = tabName;
+      const tabs = ['dashboard', 'analytics', 'emails', 'line', 'admin'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab_${t}`);
+        const btn = document.getElementById(`tabBtn_${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          if (t === tabName) {
+            btn.className = 'py-2.5 px-3 border-b-2 border-amber-400 text-amber-300 font-semibold whitespace-nowrap flex items-center gap-1.5 transition';
+          } else {
+            btn.className = 'py-2.5 px-3 border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 transition';
+          }
+        }
+      });
+
+      if (tabName === 'dashboard') {
+        renderDashboardKPIs();
+        renderRequestsTable();
+      } else if (tabName === 'analytics') {
+        renderAnalyticsView();
+      } else if (tabName === 'emails') {
+        renderEmailsView();
+      } else if (tabName === 'line') {
+        renderLineView();
+      } else if (tabName === 'admin') {
+        renderAdminView();
+      }
+    }
+
+    function refreshAllViews() {
+      renderDashboardKPIs();
+      renderRequestsTable();
+      updateEmailOutboxBadge();
+      updateLineOutboxBadge();
+      if (activeMainTab === 'analytics') renderAnalyticsView();
+      if (activeMainTab === 'emails') renderEmailsView();
+      if (activeMainTab === 'line') renderLineView();
+      if (activeMainTab === 'admin') renderAdminView();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. DASHBOARD KPIS, QUICK FILTERS & REQUESTS TABLE
+    // -----------------------------------------------------------------------
+    function setQuickFilter(filterKey) {
+      currentQuickFilter = filterKey;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        btn.className = 'qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      const activeBtn = document.getElementById(`qf_${filterKey}`);
+      if (activeBtn) {
+        if (filterKey === 'WARN_OVERDUE') {
+          activeBtn.className = 'qf-btn px-3 py-1 rounded-lg bg-red-600 text-white font-bold shadow-xs transition';
+        } else {
+          activeBtn.className = 'qf-btn px-3 py-1 rounded-lg bg-[#0B2545] text-white font-semibold transition';
+        }
+      }
+      renderRequestsTable();
+    }
+
+    function renderDashboardKPIs() {
+      const reqs = appState.requests || [];
+      let pendingDispatch = 0;
+      let atProvince = 0;
+      let paused = 0;
+      let warnOverdue = 0;
+      let approved = 0;
+      const urgentList = [];
+
+      reqs.forEach(r => {
+        if (r.status === 'RECEIVED') pendingDispatch++;
+        if (['SENT_TO_PROVINCE', 'INSPECTING_SITE', 'RESUMED_SENT_DOC'].includes(r.status)) atProvince++;
+        if (r.status === 'PAUSED_MISSING_DOC') paused++;
+        if (['APPROVED_READY', 'DELIVERED_CLOSED'].includes(r.status)) approved++;
+
+        const sla = evaluateRequestSLA(r);
+        if (sla.isUrgent) {
+          warnOverdue++;
+          urgentList.push(`${r.requestNo} (${r.taxpayerName})`);
+        }
+      });
+
+      document.getElementById('kpiTotal').textContent = reqs.length;
+      document.getElementById('kpiPendingDispatch').textContent = pendingDispatch;
+      document.getElementById('kpiAtProvince').textContent = atProvince;
+      document.getElementById('kpiPaused').textContent = paused;
+      document.getElementById('kpiWarnOverdue').textContent = warnOverdue;
+      document.getElementById('kpiApproved').textContent = approved;
+
+      const banner = document.getElementById('urgentSlaBanner');
+      if (warnOverdue > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('urgentSlaBannerText').textContent =
+          `พบคำร้องเร่งด่วน ${warnOverdue} รายการ: ${urgentList.slice(0, 3).join(', ')}${urgentList.length > 3 ? ' และรายการอื่น' : ''}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderRequestsTable() {
+      const formFilter = document.getElementById('filterFormType')?.value || 'ALL';
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = (appState.requests || []).filter(r => {
+        const sla = evaluateRequestSLA(r);
+        if (currentQuickFilter === 'RECEIVED' && r.status !== 'RECEIVED') return false;
+        if (currentQuickFilter === 'AT_PROVINCE' && !['SENT_TO_PROVINCE', 'INSPECTING_SITE', 'RESUMED_SENT_DOC'].includes(r.status)) return false;
+        if (currentQuickFilter === 'PAUSED' && r.status !== 'PAUSED_MISSING_DOC') return false;
+        if (currentQuickFilter === 'WARN_OVERDUE' && !sla.isUrgent) return false;
+        if (currentQuickFilter === 'APPROVED_READY' && !['APPROVED_READY', 'DELIVERED_CLOSED'].includes(r.status)) return false;
+
+        if (formFilter !== 'ALL' && r.formType !== formFilter) return false;
+        if (query) {
+          const hay = `${r.requestNo} ${r.secretCode} ${r.taxpayerName} ${r.taxId} ${r.phone} ${r.formPurpose}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('requestsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">ไม่พบรายการคำร้องตามเงื่อนไขที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const st = STATUS_META[r.status] || { label: r.status, icon: 'fa-circle-info', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
+        const sla = evaluateRequestSLA(r);
+        const fIcon = FORM_TYPE_ICONS[r.formType] || 'fa-file-lines';
+
+        return `
+          <tr class="hover:bg-blue-50/40 transition ${sla.isUrgent ? 'bg-red-50/30' : ''}">
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="font-heading font-bold text-[#0B2545] text-xs">${r.requestNo}</div>
+              <div class="inline-flex items-center gap-1 px-1.5 py-0.5 mt-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-mono text-[10px]">
+                <i class="fa-solid fa-key text-[9px] text-amber-600"></i>${r.secretCode}
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-600">
+              <div>${formatThaiDate(r.submittedDate)}</div>
+              <div class="text-[10px] text-slate-400">ครบกำหนด: ${formatThaiDate(sla.effectiveDueDate)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[#0B2545] font-heading font-bold text-[11px]">
+                <i class="fa-solid ${fIcon} text-blue-600"></i>${r.formType}
+              </span>
+              <div class="text-slate-700 mt-1 line-clamp-1">${r.formPurpose}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-800">${r.taxpayerName}</div>
+              <div class="text-[11px] text-slate-500 font-mono">TIN: ${r.taxId} • ${r.phone}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-heading font-semibold ${st.badgeClass}">
+                <i class="fa-solid ${st.icon}"></i>
+                <span>${st.label}</span>
+              </span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-heading ${sla.slaBadgeClass}">
+                ${sla.isUrgent ? '<i class="fa-solid fa-triangle-exclamation animate-pulse"></i>' : '<i class="fa-regular fa-clock"></i>'}
+                <span>${sla.slaLabel}</span>
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="printA4ReceiptById('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-heading text-[11px]" title="พิมพ์ใบรับคำร้อง A4">
+                <i class="fa-solid fa-qrcode"></i>
+              </button>
+              <button type="button" onclick="openDetailModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#0B2545] hover:bg-[#13315C] text-white font-heading font-semibold text-[11px] shadow-xs">
+                <i class="fa-solid fa-folder-open text-amber-300 mr-1"></i>จัดการ
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. NEW REQUEST REGISTRATION & CHECKLIST
+    // -----------------------------------------------------------------------
+    function openNewRequestModal() {
+      document.getElementById('nrFormType').value = 'ภ.พ.01';
+      document.getElementById('nrTaxpayerName').value = '';
+      document.getElementById('nrTaxId').value = '';
+      document.getElementById('nrPhone').value = '';
+      document.getElementById('nrEmail').value = '';
+      document.getElementById('nrLineId').value = '';
+      document.getElementById('nrNote').value = '';
+      document.getElementById('nrSubmittedDate').value = getActiveTodayIso();
+      document.getElementById('nrEmailOptIn').checked = true;
+      document.getElementById('nrLineOptIn').checked = true;
+      onNewRequestFormTypeChange();
+      openModal('newRequestModal');
+    }
+
+    function onNewRequestFormTypeChange() {
+      const ft = document.getElementById('nrFormType').value;
+      const purposes = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      const sel = document.getElementById('nrFormPurpose');
+      sel.innerHTML = purposes.map(p => `<option value="${p}">${p}</option>`).join('');
+      onNewRequestPurposeChange();
+    }
+
+    function onNewRequestPurposeChange() {
+      const ft = document.getElementById('nrFormType').value;
+      const purpose = document.getElementById('nrFormPurpose').value;
+      const key = `${ft}::${purpose}`;
+      const master = appState.purposeChecklists[key] || DEFAULT_PURPOSE_CHECKLISTS[key] || [];
+      currentNrChecklistItems = master.map(label => ({ label, checked: true }));
+      renderNewRequestChecklist();
+    }
+
+    function renderNewRequestChecklist() {
+      const box = document.getElementById('nrDocumentChecklistContainer');
+      box.innerHTML = currentNrChecklistItems.map((item, idx) => `
+        <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-blue-100 cursor-pointer hover:border-blue-300">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleNewRequestDoc(${idx}, this.checked)" class="mt-0.5 rounded text-blue-600" />
+          <span class="text-slate-700 leading-snug">${item.label}</span>
+        </label>
+      `).join('');
+      updateNewRequestChecklistCounts();
+    }
+
+    function toggleNewRequestDoc(idx, checked) {
+      if (currentNrChecklistItems[idx]) {
+        currentNrChecklistItems[idx].checked = checked;
+        updateNewRequestChecklistCounts();
+      }
+    }
+
+    function updateNewRequestChecklistCounts() {
+      const checkedCount = currentNrChecklistItems.filter(x => x.checked).length;
+      document.getElementById('nrChecklistCheckedCount').textContent = checkedCount;
+      document.getElementById('nrChecklistTotalCount').textContent = currentNrChecklistItems.length;
+    }
+
+    function checkAllNewRequestDocs() {
+      currentNrChecklistItems.forEach(x => { x.checked = true; });
+      renderNewRequestChecklist();
+    }
+
+    function addCustomNewRequestDoc() {
+      const inp = document.getElementById('nrCustomDocInput');
+      if (!inp || !inp.value.trim()) return;
+      currentNrChecklistItems.push({ label: inp.value.trim(), checked: true });
+      inp.value = '';
+      renderNewRequestChecklist();
+    }
+
+    function generateNextRequestNumber() {
+      const yearTh = parseInt(getActiveTodayIso().slice(0, 4), 10) + 543;
+      const prefix = `PP-${yearTh}-`;
+      let maxNum = 0;
+      (appState.requests || []).forEach(r => {
+        if (r.requestNo && r.requestNo.startsWith(prefix)) {
+          const num = parseInt(r.requestNo.slice(prefix.length), 10);
+          if (!isNaN(num) && num > maxNum) maxNum = num;
+        }
+      });
+      const nextStr = String(maxNum + 1).padStart(4, '0');
+      const randHex = Math.random().toString(16).substring(2, 6).toUpperCase();
+      return {
+        requestNo: `${prefix}${nextStr}`,
+        secretCode: `BY-${nextStr}-${randHex}`,
+        token: `${randHex.toLowerCase()}${Date.now().toString(16).slice(-4)}-${nextStr}`
+      };
+    }
+
+    function handleCreateRequest(e) {
+      e.preventDefault();
+      const formType = document.getElementById('nrFormType').value;
+      const formPurpose = document.getElementById('nrFormPurpose').value;
+      const taxpayerName = document.getElementById('nrTaxpayerName').value.trim();
+      const taxId = document.getElementById('nrTaxId').value.trim();
+      const phone = document.getElementById('nrPhone').value.trim();
+      const email = document.getElementById('nrEmail').value.trim();
+      const emailOptIn = document.getElementById('nrEmailOptIn').checked;
+      const lineId = document.getElementById('nrLineId').value.trim() || phone;
+      const lineOptIn = document.getElementById('nrLineOptIn').checked;
+      const submittedDate = document.getElementById('nrSubmittedDate').value || getActiveTodayIso();
+      const note = document.getElementById('nrNote').value.trim();
+
+      const ids = generateNextRequestNumber();
+      const checkedDocs = currentNrChecklistItems.filter(x => x.checked).map(x => x.label);
+      const actorLabel = currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าพนักงาน';
+
+      const newReq = {
+        id: `REQ-${Date.now()}`,
+        requestNo: ids.requestNo,
+        secretCode: ids.secretCode,
+        token: ids.token,
+        formType,
+        formPurpose,
+        taxpayerName,
+        taxId,
+        phone,
+        lineId,
+        lineOptIn,
+        email,
+        emailOptIn,
+        submittedDate,
+        status: 'RECEIVED',
+        dispatchDocNo: null,
+        sentToProvinceDate: null,
+        pausedBusinessDays: 0,
+        pauseStartDate: null,
+        submittedDocsChecklist: checkedDocs,
+        missingDocs: [],
+        provinceApprovedDate: null,
+        approvalReceivedDate: null,
+        pickupDate: null,
+        receiverType: null,
+        receiverName: null,
+        signatureData: null,
+        rejectReason: null,
+        attachments: [],
+        assignedTo: currentUser ? currentUser.id : 'U01',
+        verified4Digits: false,
+        satisfactionRating: null,
+        satisfactionComment: '',
+        logs: [
+          {
+            time: getCurrentThaiTimestamp(),
+            type: 'STATUS',
+            visibility: 'PUBLIC',
+            text: `รับคำร้อง ${formType} (${formPurpose}) เรียบร้อยแล้ว รอนำส่งสรรพากรพื้นที่นครราชสีมา 1${note ? ' • ' + note : ''}`,
+            by: actorLabel
+          }
+        ]
+      };
+
+      appState.requests.unshift(newReq);
+
+      if (emailOptIn && email && appState.emailSettings?.sendOnCreate !== false) {
+        queueEmailNotification(
+          email,
+          taxpayerName,
+          newReq.requestNo,
+          'ยืนยันรับคำร้องใหม่',
+          `[สรรพากรสาขาบัวใหญ่] ยืนยันการรับคำร้อง ${newReq.requestNo} (${formType})`,
+          `<p>เรียน ${taxpayerName}</p><p>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้องเลขที่ <strong>${newReq.requestNo}</strong> (${formType} - ${formPurpose}) เรียบร้อยแล้ว</p><p>รหัสสำหรับติดตามผลของท่านคือ: <strong>${newReq.secretCode}</strong></p>`
+        );
+      }
+
+      if (lineOptIn && appState.lineSettings?.sendOnCreate !== false) {
+        queueLineNotification(
+          newReq,
+          'รับคำร้องเรียบร้อยแล้ว (รอนำส่งสรรพากรพื้นที่นครราชสีมา 1)',
+          `สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้อง ${formType} (${formPurpose}) เรียบร้อยแล้ว ท่านสามารถใช้รหัส ${newReq.secretCode} เพื่อตรวจสอบความคืบหน้าได้ตลอด 24 ชั่วโมง`
+        );
+      }
+
+      recordSystemLog('REQUEST_AUDIT', `รับคำร้องใหม่ ${newReq.requestNo} (${formType}) ของ ${taxpayerName}`);
+      saveState();
+      closeModal('newRequestModal');
+      refreshAllViews();
+      showToast(`บันทึกคำร้อง ${newReq.requestNo} เรียบร้อยแล้ว`, 'success');
+      printA4ReceiptById(newReq.id);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. REQUEST DETAIL MODAL, WORKFLOW UPDATES, ATTACHMENTS & SIGNATURE
+    // -----------------------------------------------------------------------
+    function buildCompleteProgressTimeline(req) {
+      const items = [];
+      const logs = Array.isArray(req.logs) ? req.logs : [];
+
+      if (logs.length > 0) {
+        logs.forEach((lg, idx) => {
+          items.push({
+            stepNo: idx + 1,
+            time: lg.time || formatThaiDate(req.submittedDate),
+            visibility: lg.visibility || 'PUBLIC',
+            text: lg.text,
+            by: lg.by || '-'
+          });
+        });
+      } else {
+        items.push({
+          stepNo: 1,
+          time: formatThaiDate(req.submittedDate),
+          visibility: 'PUBLIC',
+          text: `รับคำร้อง ${req.formType} (${req.formPurpose}) เรียบร้อยแล้ว`,
+          by: '-'
+        });
+      }
+      return items;
+    }
+
+    function openDetailModal(reqId) {
+      const req = (appState.requests || []).find(r => r.id === reqId);
+      if (!req) return;
+      activeDetailRequestId = req.id;
+
+      document.getElementById('dmRequestNo').textContent = req.requestNo;
+      document.getElementById('dmFormTypeBadge').textContent = `${req.formType} • ${req.formPurpose}`;
+      document.getElementById('dmTaxpayerName').textContent = `${req.taxpayerName} (TIN: ${req.taxId})`;
+      document.getElementById('dmSecretCode').textContent = req.secretCode;
+
+      const sla = evaluateRequestSLA(req);
+      const st = STATUS_META[req.status] || { label: req.status, icon: 'fa-circle-info', badgeClass: 'bg-slate-100 text-slate-700' };
+      document.getElementById('dmSlaBadgeContainer').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full border text-[11px] font-heading font-semibold ${st.badgeClass}">
+            <i class="fa-solid ${st.icon} mr-1"></i>${st.label}
+          </span>
+          <span class="px-2.5 py-1 rounded-full border text-[11px] font-heading ${sla.slaBadgeClass}">
+            ${sla.slaLabel} (ครบกำหนด: ${formatThaiDate(sla.effectiveDueDate)})
+          </span>
+        </div>
+      `;
+
+      const handoverBtn = document.getElementById('dmPrintHandoverBtn');
+      if (handoverBtn) {
+        handoverBtn.classList.toggle('hidden', !['APPROVED_READY', 'DELIVERED_CLOSED'].includes(req.status));
+      }
+
+      document.getElementById('dmContactCard').innerHTML = `
+        <div class="font-heading font-bold text-[#0B2545] mb-1"><i class="fa-solid fa-address-card text-amber-600 mr-1.5"></i>ข้อมูลผู้ยื่นคำร้องและการติดต่อ</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+          <div><strong>ผู้ประกอบการ:</strong> ${req.taxpayerName}</div>
+          <div><strong>เลขผู้เสียภาษี:</strong> <span class="font-mono">${req.taxId}</span></div>
+          <div><strong>โทรศัพท์:</strong> ${req.phone}</div>
+          <div><strong>อีเมล:</strong> ${req.email || '-'} ${req.emailOptIn ? '<span class="text-emerald-600">(แจ้งเตือน)</span>' : ''}</div>
+          <div><strong>LINE ID:</strong> ${req.lineId || '-'} ${req.lineOptIn ? '<span class="text-[#06C755]">(แจ้งเตือน LINE OA)</span>' : ''}</div>
+          <div><strong>หนังสือนำส่ง:</strong> ${req.dispatchDocNo || '-'} ${req.sentToProvinceDate ? `(${formatThaiDate(req.sentToProvinceDate)})` : ''}</div>
+        </div>
+      `;
+
+      document.getElementById('dmEditRequestPanel').classList.add('hidden');
+      document.getElementById('dmNextStatusSelect').value = req.status;
+      document.getElementById('dmUpdateNote').value = '';
+      document.getElementById('dmDispatchNo').value = req.dispatchDocNo || '';
+      document.getElementById('dmSentDate').value = req.sentToProvinceDate || getActiveTodayIso();
+      document.getElementById('dmProvApprovedDate').value = req.provinceApprovedDate || getActiveTodayIso();
+      document.getElementById('dmApprovalRecDate').value = req.approvalReceivedDate || getActiveTodayIso();
+      document.getElementById('dmReceiverName').value = req.receiverName || req.taxpayerName;
+      onDetailStatusSelectChange();
+
+      renderDetailAttachments(req);
+      renderDetailTimeline(req);
+      openModal('detailModal');
+      setTimeout(initSignaturePad, 60);
+    }
+
+    function copyDetailSecretCode() {
+      const code = document.getElementById('dmSecretCode')?.textContent || '';
+      if (!code) return;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`คัดลอกรหัสสำหรับติดตามผล "${code}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function onDetailStatusSelectChange() {
+      const val = document.getElementById('dmNextStatusSelect').value;
+      document.getElementById('dmDispatchFields').classList.toggle('hidden', val !== 'SENT_TO_PROVINCE');
+      document.getElementById('dmMissingDocFields').classList.toggle('hidden', val !== 'PAUSED_MISSING_DOC');
+      document.getElementById('dmApproveFields').classList.toggle('hidden', val !== 'APPROVED_READY');
+      document.getElementById('dmHandoverFields').classList.toggle('hidden', val !== 'DELIVERED_CLOSED');
+      document.getElementById('dmRejectFields').classList.toggle('hidden', val !== 'REJECTED_CANCELLED');
+      if (val === 'DELIVERED_CLOSED') setTimeout(initSignaturePad, 50);
+    }
+
+    function toggleEditRequestPanel() {
+      const panel = document.getElementById('dmEditRequestPanel');
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+
+      const isHidden = panel.classList.contains('hidden');
+      if (!isHidden) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('editReqFormType').value = req.formType;
+      populateEditFormPurposeOptions(req.formPurpose);
+      document.getElementById('editReqName').value = req.taxpayerName;
+      document.getElementById('editReqTaxId').value = req.taxId;
+      document.getElementById('editReqPhone').value = req.phone;
+      document.getElementById('editReqEmail').value = req.email || '';
+      document.getElementById('editReqLineId').value = req.lineId || '';
+      document.getElementById('editReqLineOptIn').checked = req.lineOptIn !== false;
+
+      currentEditChecklistItems = [...(req.submittedDocsChecklist || [])];
+      renderEditChecklistItems();
+
+      const supBox = document.getElementById('editReqSupervisorDates');
+      const canOverrideDates = currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin');
+      supBox.classList.toggle('hidden', !canOverrideDates);
+      if (canOverrideDates) {
+        document.getElementById('editReqSubmitDate').value = req.submittedDate || '';
+        document.getElementById('editReqSentDate').value = req.sentToProvinceDate || '';
+        document.getElementById('editReqApprovedDate').value = req.provinceApprovedDate || '';
+      }
+
+      panel.classList.remove('hidden');
+    }
+
+    function populateEditFormPurposeOptions(selectedPurpose = null) {
+      const ft = document.getElementById('editReqFormType').value;
+      const purposes = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      const sel = document.getElementById('editReqFormPurpose');
+      sel.innerHTML = purposes.map(p => `<option value="${p}" ${p === selectedPurpose ? 'selected' : ''}>${p}</option>`).join('');
+    }
+
+    function renderEditChecklistItems() {
+      const box = document.getElementById('editReqChecklistItems');
+      box.innerHTML = currentEditChecklistItems.map((doc, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white border border-amber-200">
+          <span>${idx + 1}. ${doc}</span>
+          <button type="button" onclick="removeDocItemInEditPanel(${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addDocItemInEditPanel() {
+      const inp = document.getElementById('editReqNewDocInput');
+      if (!inp || !inp.value.trim()) return;
+      currentEditChecklistItems.push(inp.value.trim());
+      inp.value = '';
+      renderEditChecklistItems();
+    }
+
+    function removeDocItemInEditPanel(idx) {
+      currentEditChecklistItems.splice(idx, 1);
+      renderEditChecklistItems();
+    }
+
+    function saveEditedRequestInfo() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+
+      req.formType = document.getElementById('editReqFormType').value;
+      req.formPurpose = document.getElementById('editReqFormPurpose').value;
+      req.taxpayerName = document.getElementById('editReqName').value.trim() || req.taxpayerName;
+      req.taxId = document.getElementById('editReqTaxId').value.trim() || req.taxId;
+      req.phone = document.getElementById('editReqPhone').value.trim() || req.phone;
+      req.email = document.getElementById('editReqEmail').value.trim();
+      req.lineId = document.getElementById('editReqLineId').value.trim();
+      req.lineOptIn = document.getElementById('editReqLineOptIn').checked;
+      req.submittedDocsChecklist = [...currentEditChecklistItems];
+
+      if (currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin')) {
+        const subD = document.getElementById('editReqSubmitDate').value;
+        const sentD = document.getElementById('editReqSentDate').value;
+        const appD = document.getElementById('editReqApprovedDate').value;
+        if (subD) req.submittedDate = subD;
+        if (sentD) req.sentToProvinceDate = sentD;
+        if (appD) req.provinceApprovedDate = appD;
+      }
+
+      const actorLabel = currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าพนักงาน';
+      req.logs.push({
+        time: getCurrentThaiTimestamp(),
+        type: 'EDIT',
+        visibility: 'INTERNAL',
+        text: 'แก้ไขปรับปรุงข้อมูลคำร้องและรายการเอกสารประกอบ',
+        by: actorLabel
+      });
+
+      recordSystemLog('REQUEST_AUDIT', `แก้ไขข้อมูลคำร้อง ${req.requestNo} (${req.taxpayerName})`);
+      saveState();
+      openDetailModal(req.id);
+      refreshAllViews();
+      showToast('บันทึกการแก้ไขข้อมูลคำร้องเรียบร้อยแล้ว', 'success');
+    }
+
+    function handleUpdateRequestStatus() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+
+      const prevStatus = req.status;
+      const nextStatus = document.getElementById('dmNextStatusSelect').value;
+      const note = document.getElementById('dmUpdateNote').value.trim();
+      const visibility = document.querySelector('input[name="dmLogVisibility"]:checked')?.value || 'PUBLIC';
+      const actorLabel = currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าพนักงาน';
+      const todayIso = getActiveTodayIso();
+
+      // Handle Pause / Resume business days calculation
+      if (prevStatus === 'PAUSED_MISSING_DOC' && nextStatus !== 'PAUSED_MISSING_DOC' && req.pauseStartDate) {
+        const pausedDays = countBusinessDaysBetween(req.pauseStartDate, todayIso);
+        req.pausedBusinessDays = (req.pausedBusinessDays || 0) + pausedDays;
+        req.pauseStartDate = null;
+      }
+      if (nextStatus === 'PAUSED_MISSING_DOC' && prevStatus !== 'PAUSED_MISSING_DOC') {
+        req.pauseStartDate = todayIso;
+      }
+
+      let statusMessage = STATUS_META[nextStatus]?.label || nextStatus;
+
+      if (nextStatus === 'SENT_TO_PROVINCE') {
+        const docNo = document.getElementById('dmDispatchNo').value.trim() || 'นม 0724.05/...';
+        const sentDate = document.getElementById('dmSentDate').value || todayIso;
+        req.dispatchDocNo = docNo;
+        req.sentToProvinceDate = sentDate;
+        statusMessage = `นำส่งสรรพากรพื้นที่นครราชสีมา 1 แล้ว ตามหนังสือนำส่ง ${docNo}`;
+      } else if (nextStatus === 'PAUSED_MISSING_DOC') {
+        const checkedTags = Array.from(document.querySelectorAll('input[name="missingDocTag"]:checked')).map(el => el.value);
+        const customMissing = document.getElementById('dmCustomMissingDoc').value.trim();
+        if (customMissing) checkedTags.push(customMissing);
+        req.missingDocs = checkedTags.length > 0 ? checkedTags : ['เอกสารประกอบคำร้องเพิ่มเติมตามที่เจ้าหน้าที่แจ้ง'];
+        statusMessage = `สรรพากรพื้นที่นครราชสีมา 1 แจ้งขอเอกสารเพิ่มเติม (หยุดนับวันทำการชั่วคราว): ${req.missingDocs.join(', ')}`;
+      } else if (nextStatus === 'RESUMED_SENT_DOC') {
+        req.missingDocs = [];
+        statusMessage = 'ได้รับเอกสารเพิ่มเติมครบถ้วนและส่งให้สรรพากรพื้นที่นครราชสีมา 1 พิจารณาต่อแล้ว';
+      } else if (nextStatus === 'APPROVED_READY') {
+        const provAppDate = document.getElementById('dmProvApprovedDate').value || todayIso;
+        const recCopyDate = document.getElementById('dmApprovalRecDate').value || todayIso;
+        req.provinceApprovedDate = provAppDate;
+        req.approvalReceivedDate = recCopyDate;
+        statusMessage = `สรรพากรพื้นที่นครราชสีมา 1 ได้อนุมัติเอกสารแล้ว ผู้ยื่นคำร้องให้รอรับเอกสารทางไปรษณีย์ (ลงวันที่ ${formatThaiDate(provAppDate)})`;
+      } else if (nextStatus === 'DELIVERED_CLOSED') {
+        req.pickupDate = todayIso;
+        req.receiverType = document.getElementById('dmReceiverType').value;
+        req.receiverName = document.getElementById('dmReceiverName').value.trim() || req.taxpayerName;
+        const sigCanvas = document.getElementById('signatureCanvas');
+        if (sigCanvas) {
+          try { req.signatureData = sigCanvas.toDataURL('image/png'); } catch (e) {}
+        }
+        statusMessage = `ส่งมอบเอกสารเรียบร้อยแล้ว ให้แก่ ${req.receiverName} (ปิดงาน)`;
+      } else if (nextStatus === 'REJECTED_CANCELLED') {
+        req.rejectReason = document.getElementById('dmRejectReason').value.trim() || 'ยกเลิกตามความประสงค์ของผู้ยื่นคำร้อง';
+        statusMessage = `ไม่อนุมัติ / ยกเลิกคำร้อง: ${req.rejectReason}`;
+      }
+
+      if (note) statusMessage += ` • ${note}`;
+      req.status = nextStatus;
+
+      req.logs.push({
+        time: getCurrentThaiTimestamp(),
+        type: 'STATUS',
+        visibility,
+        text: statusMessage,
+        by: actorLabel
+      });
+
+      // Trigger Email Notification
+      if (req.emailOptIn && req.email) {
+        const eCfg = appState.emailSettings || {};
+        const shouldSendEmail =
+          (nextStatus === 'SENT_TO_PROVINCE' && eCfg.sendOnDispatch !== false) ||
+          (nextStatus === 'PAUSED_MISSING_DOC' && eCfg.sendOnMissingDoc !== false) ||
+          (nextStatus === 'APPROVED_READY' && eCfg.sendOnApproved !== false);
+        if (shouldSendEmail) {
+          queueEmailNotification(
+            req.email,
+            req.taxpayerName,
+            req.requestNo,
+            STATUS_META[nextStatus]?.label || nextStatus,
+            `[สรรพากรสาขาบัวใหญ่] แจ้งความคืบหน้าคำร้อง ${req.requestNo}`,
+            `<p>เรียน ${req.taxpayerName}</p><p>คำร้องเลขที่ <strong>${req.requestNo}</strong> (${req.formType}) มีความคืบหน้าดังนี้:</p><p><strong>${statusMessage}</strong></p><p>รหัสสำหรับติดตามผล: <strong>${req.secretCode}</strong></p>`
+          );
+        }
+      }
+
+      // Trigger LINE OA Notification
+      if (req.lineOptIn) {
+        const lCfg = appState.lineSettings || {};
+        const shouldSendLine =
+          lCfg.sendOnStatusChange !== false ||
+          (nextStatus === 'PAUSED_MISSING_DOC' && lCfg.sendOnMissingDoc !== false) ||
+          (nextStatus === 'APPROVED_READY' && lCfg.sendOnApproved !== false);
+        if (shouldSendLine) {
+          queueLineNotification(req, STATUS_META[nextStatus]?.label || nextStatus, statusMessage);
+        }
+      }
+
+      recordSystemLog('REQUEST_AUDIT', `อัปเดตสถานะ ${req.requestNo} เป็น "${STATUS_META[nextStatus]?.label || nextStatus}"`);
+      saveState();
+      openDetailModal(req.id);
+      refreshAllViews();
+      showToast(`อัปเดตสถานะคำร้อง ${req.requestNo} เรียบร้อยแล้ว`, 'success');
+    }
+
+    function renderDetailAttachments(req) {
+      const box = document.getElementById('dmAttachmentsList');
+      const atts = req.attachments || [];
+      if (atts.length === 0) {
+        box.innerHTML = `<div class="text-slate-400 text-[11px] py-2 text-center">ยังไม่มีไฟล์เอกสารแนบ</div>`;
+        return;
+      }
+      box.innerHTML = atts.map(a => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 truncate"><i class="fa-regular fa-file-pdf text-rose-600 mr-1"></i>${a.name}</div>
+            <div class="text-[10px] text-slate-400">${a.category} • ${a.uploadedAt}</div>
+          </div>
+          <button type="button" onclick="deleteAttachment('${a.id}')" class="text-rose-500 hover:text-rose-700 shrink-0 px-1.5" title="ลบไฟล์แนบ">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleUploadAttachment() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      const fileInp = document.getElementById('attFileInput');
+      const category = document.getElementById('attDocCategory').value;
+      if (!req || !fileInp || !fileInp.files || !fileInp.files[0]) {
+        showToast('กรุณาเลือกไฟล์เอกสารก่อนกดอัปโหลด', 'error');
+        return;
+      }
+      const file = fileInp.files[0];
+      req.attachments.push({
+        id: `ATT-${Date.now()}`,
+        name: file.name,
+        category,
+        uploadedAt: getCurrentThaiTimestamp(),
+        dataUrl: '#'
+      });
+      fileInp.value = '';
+      saveState();
+      renderDetailAttachments(req);
+      showToast(`แนบไฟล์ "${file.name}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function deleteAttachment(attId) {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+      req.attachments = (req.attachments || []).filter(a => a.id !== attId);
+      saveState();
+      renderDetailAttachments(req);
+      showToast('ลบไฟล์แนบเรียบร้อยแล้ว', 'info');
+    }
+
+    function renderDetailTimeline(req) {
+      const box = document.getElementById('dmTimelineContainer');
+      const timeline = buildCompleteProgressTimeline(req);
+      box.innerHTML = timeline.map(item => `
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="font-heading font-bold text-[#0B2545]">ขั้นตอนที่ ${item.stepNo} • ${item.time}</span>
+            <span class="px-1.5 py-0.5 rounded ${item.visibility === 'INTERNAL' ? 'bg-amber-100 text-amber-900' : 'bg-blue-50 text-blue-800'} font-heading">
+              ${item.visibility === 'INTERNAL' ? 'บันทึกภายใน' : 'แสดงผู้ยื่นคำร้อง'}
+            </span>
+          </div>
+          <div class="text-slate-700 leading-snug">${item.text}</div>
+          <div class="text-[10px] text-slate-400">ผู้บันทึก: ${item.by}</div>
+        </div>
+      `).join('');
+    }
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#0B2545';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+
+      const getPos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      canvas.onmousedown = (e) => { isDrawingSig = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.onmousemove = (e) => { if (!isDrawingSig) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.onmouseup = () => { isDrawingSig = false; };
+      canvas.onmouseleave = () => { isDrawingSig = false; };
+
+      canvas.ontouchstart = (e) => { e.preventDefault(); isDrawingSig = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.ontouchmove = (e) => { e.preventDefault(); if (!isDrawingSig) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.ontouchend = () => { isDrawingSig = false; };
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. PUBLIC TAXPAYER TRACKING PORTAL & SATISFACTION RATING
+    // -----------------------------------------------------------------------
+    function trackFromLanding() {
+      const inp = document.getElementById('landingSecretInput');
+      const raw = (inp?.value || '').trim().toUpperCase();
+      if (!raw) {
+        showToast('กรุณากรอกรหัสสำหรับติดตามผล (เช่น BY-0124-9F4C)', 'error');
+        return;
+      }
+      const found = (appState.requests || []).find(r =>
+        (r.secretCode || '').toUpperCase() === raw || (r.requestNo || '').toUpperCase() === raw
+      );
+      if (found) {
+        openPublicPortalModal(found.id);
+      } else {
+        openPublicPortalModal();
+        document.getElementById('publicSecretCodeInput').value = raw;
+        document.getElementById('publicPortalBody').innerHTML = `
+          <div class="p-5 rounded-2xl bg-white border border-rose-200 text-center space-y-2">
+            <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-lg">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div class="font-heading font-bold text-slate-800">ไม่พบข้อมูลคำร้องสำหรับรหัส "${raw}"</div>
+            <p class="text-slate-500 text-[11px]">กรุณาตรวจสอบตัวอักษรและตัวเลขบนใบรับคำร้องอีกครั้ง หรือติดต่อสอบถามสำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ โทร. 044-461-782</p>
+          </div>
+        `;
+      }
+    }
+
+    function openPublicPortalModal(reqId = null) {
+      openModal('publicPortalModal');
+      if (reqId) {
+        const req = (appState.requests || []).find(r => r.id === reqId);
+        if (req) {
+          document.getElementById('publicSecretCodeInput').value = req.secretCode;
+          renderPublicPortalRequest(req);
+          return;
+        }
+      }
+      const firstReq = (appState.requests || [])[0];
+      if (firstReq) {
+        document.getElementById('publicSecretCodeInput').value = firstReq.secretCode;
+        renderPublicPortalRequest(firstReq);
+      } else {
+        document.getElementById('publicPortalBody').innerHTML = `
+          <div class="p-6 rounded-2xl bg-white border border-slate-200 text-center text-slate-500">
+            กรุณากรอกรหัสสำหรับติดตามผล 12 หลักจากใบรับคำร้องด้านบนเพื่อตรวจสอบสถานะ
+          </div>
+        `;
+      }
+    }
+
+    function lookupPublicBySecretCode() {
+      const raw = (document.getElementById('publicSecretCodeInput')?.value || '').trim().toUpperCase();
+      if (!raw) {
+        showToast('กรุณากรอกรหัสสำหรับติดตามผล', 'error');
+        return;
+      }
+      const found = (appState.requests || []).find(r =>
+        (r.secretCode || '').toUpperCase() === raw || (r.requestNo || '').toUpperCase() === raw
+      );
+      if (found) {
+        renderPublicPortalRequest(found);
+      } else {
+        document.getElementById('publicPortalBody').innerHTML = `
+          <div class="p-5 rounded-2xl bg-white border border-rose-200 text-center space-y-2">
+            <div class="font-heading font-bold text-rose-700">ไม่พบข้อมูลคำร้องรหัส "${raw}"</div>
+            <p class="text-slate-500 text-[11px]">กรุณาตรวจสอบรหัสสำหรับติดตามผลบนใบรับคำร้องของท่านอีกครั้ง</p>
+          </div>
+        `;
+      }
+    }
+
+    function getSatisfactionLevelText(stars) {
+      const map = { 5: 'พึงพอใจมากที่สุด', 4: 'พึงพอใจมาก', 3: 'พึงพอใจปานกลาง', 2: 'พึงพอใจน้อย', 1: 'ควรปรับปรุง' };
+      return map[Number(stars)] || '-';
+    }
+
+    function renderPublicPortalRequest(req) {
+      const sla = evaluateRequestSLA(req);
+      const st = STATUS_META[req.status] || { label: req.status, icon: 'fa-circle-info', badgeClass: 'bg-slate-100 text-slate-700' };
+
+      const stepIndex =
+        req.status === 'DELIVERED_CLOSED' ? 4 :
+        req.status === 'APPROVED_READY' ? 3 :
+        ['SENT_TO_PROVINCE', 'INSPECTING_SITE', 'PAUSED_MISSING_DOC', 'RESUMED_SENT_DOC'].includes(req.status) ? 2 : 1;
+
+      const steps = [
+        { num: 1, title: 'รับคำร้อง' },
+        { num: 2, title: 'พิจารณา' },
+        { num: 3, title: 'อนุมัติแล้ว' },
+        { num: 4, title: 'รับเอกสาร' }
+      ];
+
+      const publicLogs = buildCompleteProgressTimeline(req).filter(item => item.visibility !== 'INTERNAL');
+      const addFriendUrl = appState.lineSettings?.addFriendUrl || 'https://line.me/R/ti/p/@rd-buayai';
+
+      document.getElementById('publicPortalBody').innerHTML = `
+        <!-- Summary Header Card -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-heading font-bold text-sm text-[#0B2545]">${req.requestNo}</span>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#0B2545] font-heading font-bold text-[11px]">${req.formType}</span>
+          </div>
+          <div class="font-semibold text-slate-800">${req.taxpayerName}</div>
+          <div class="text-[11px] text-slate-500">${req.formPurpose}</div>
+          <div class="pt-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-heading font-semibold ${st.badgeClass}">
+              <i class="fa-solid ${st.icon}"></i><span>${st.label}</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px]">
+            <div><span class="text-slate-400">วันที่ยื่นคำร้อง:</span><br/><strong class="text-slate-700">${formatThaiDate(req.submittedDate)}</strong></div>
+            <div><span class="text-slate-400">กำหนดแล้วเสร็จ (SLA):</span><br/><strong class="text-[#0B2545]">${formatThaiDate(sla.effectiveDueDate)}</strong></div>
+          </div>
+        </div>
+
+        <!-- Missing Document Alert if Paused -->
+        ${req.status === 'PAUSED_MISSING_DOC' ? `
+          <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-1.5">
+            <div class="font-heading font-bold text-xs flex items-center gap-1.5 text-amber-800">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+              <span>แจ้งขอเอกสารเพิ่มเติม (หยุดนับวันทำการชั่วคราว)</span>
+            </div>
+            <ul class="list-disc pl-5 text-[11px] space-y-0.5">
+              ${(req.missingDocs || []).map(d => `<li>${d}</li>`).join('')}
+            </ul>
+            <div class="text-[11px] text-amber-800 pt-1">กรุณานำส่งเอกสารเพิ่มเติม ณ สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+          </div>
+        ` : ''}
+
+        <!-- 4-Step Progress Bar -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div class="grid grid-cols-4 gap-1 text-center">
+            ${steps.map(s => {
+              const active = s.num <= stepIndex;
+              return `
+                <div class="flex flex-col items-center">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center font-heading font-bold text-xs ${active ? 'bg-[#0B2545] text-amber-300 shadow-xs' : 'bg-slate-100 text-slate-400'}">
+                    ${s.num < stepIndex ? '<i class="fa-solid fa-check"></i>' : s.num}
+                  </div>
+                  <div class="text-[10px] font-heading mt-1 ${active ? 'font-bold text-[#0B2545]' : 'text-slate-400'}">${s.title}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Complete Progress History (All Steps from Submission Date) -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+          <div class="font-heading font-bold text-xs text-[#0B2545] flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+            <span>ประวัติความคืบหน้าคำร้อง (ครบทุกขั้นตอนตั้งแต่วันที่ยื่นคำร้อง)</span>
+          </div>
+          <div class="space-y-2.5 border-l-2 border-blue-200 pl-3 ml-1.5">
+            ${publicLogs.map(lg => `
+              <div class="relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#0B2545] border-2 border-amber-400 absolute -left-[19px] top-1"></span>
+                <div class="text-[10px] font-heading font-semibold text-blue-800">ขั้นตอนที่ ${lg.stepNo} • ${lg.time}</div>
+                <div class="text-slate-700 leading-relaxed mt-0.5">${lg.text}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- LINE OA Quick Connect -->
+        <a href="${addFriendUrl}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-heading font-bold text-center shadow-xs transition">
+          <i class="fa-brands fa-line text-base mr-1.5"></i>เพิ่มเพื่อน LINE OA สาขาบัวใหญ่ เพื่อรับแจ้งเตือนอัตโนมัติ
+        </a>
+
+        <!-- Service Satisfaction Evaluation (1-5 Stars + Optional Suggestion) -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+          <div class="font-heading font-bold text-xs text-[#0B2545] flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-amber-500"></i>
+            <span>ประเมินความพึงพอใจการให้บริการ</span>
+          </div>
+          ${req.satisfactionRating ? `
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+              <div class="font-heading font-bold">ขอบคุณสำหรับการประเมินความพึงพอใจ (${req.satisfactionRating}/5 ดาว — ${getSatisfactionLevelText(req.satisfactionRating)})</div>
+              ${req.satisfactionComment ? `<div class="text-[11px] text-emerald-800">ข้อเสนอแนะ: "${req.satisfactionComment.replace(/</g, '&lt;').replace(/>/g, '&gt;')}"</div>` : ''}
+            </div>
+          ` : `
+            <div class="space-y-2">
+              <textarea id="publicSatisfactionComment" rows="2" placeholder="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500"></textarea>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${[1, 2, 3, 4, 5].map(star => `
+                  <button type="button" onclick="submitPublicSatisfaction('${req.id}', ${star})" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-400 text-amber-900 hover:text-[#0B2545] border border-amber-200 font-heading font-bold text-xs transition flex flex-col items-center">
+                    <span>${star} <i class="fa-solid fa-star text-amber-500"></i></span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="text-[10px] text-slate-400 text-center">พิมพ์ข้อเสนอแนะ (ถ้ามี) แล้วกดเลือกจำนวนดาว 1–5 เพื่อส่งผลประเมิน</div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function submitPublicSatisfaction(reqId, stars) {
+      const req = (appState.requests || []).find(r => r.id === reqId);
+      if (!req) return;
+      const commentVal = (document.getElementById('publicSatisfactionComment')?.value || '').trim();
+      req.satisfactionRating = Number(stars);
+      req.satisfactionComment = commentVal;
+      req.satisfactionRatedAt = getCurrentThaiTimestamp();
+      saveState();
+      renderPublicPortalRequest(req);
+      if (currentUser) refreshAllViews();
+      showToast(`บันทึกผลการประเมินความพึงพอใจ ${stars} ดาว เรียบร้อยแล้ว`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. ANALYTICS, MONTHLY REPORTS, STAGE DURATION REPORT & CSV EXPORTS
+    // -----------------------------------------------------------------------
+    function renderAnalyticsView() {
+      const monthSet = new Set();
+      (appState.requests || []).forEach(r => {
+        if (r.submittedDate && r.submittedDate.length >= 7) {
+          monthSet.add(r.submittedDate.slice(0, 7));
+        }
+      });
+      const months = Array.from(monthSet).sort();
+
+      const fromSel = document.getElementById('reportMonthFrom');
+      const toSel = document.getElementById('reportMonthTo');
+      const prevFrom = fromSel.value || 'ALL';
+      const prevTo = toSel.value || 'ALL';
+
+      const formatMonthOption = (ym) => {
+        const [y, m] = ym.split('-');
+        return `${THAI_MONTHS_FULL[parseInt(m, 10) - 1]} ${parseInt(y, 10) + 543}`;
+      };
+
+      fromSel.innerHTML = `<option value="ALL">เรียกดูทั้งหมด (สะสมทั้งหมด)</option>` +
+        months.map(ym => `<option value="${ym}">${formatMonthOption(ym)}</option>`).join('');
+      toSel.innerHTML = months.map(ym => `<option value="${ym}">${formatMonthOption(ym)}</option>`).join('');
+
+      if (prevFrom !== 'ALL' && months.includes(prevFrom)) {
+        fromSel.value = prevFrom;
+        document.getElementById('reportMonthToWrap').classList.remove('hidden');
+        toSel.value = months.includes(prevTo) && prevTo >= prevFrom ? prevTo : prevFrom;
+      } else {
+        fromSel.value = 'ALL';
+        document.getElementById('reportMonthToWrap').classList.add('hidden');
+      }
+
+      const periodLabel = getMonthlyPeriodLabel();
+      document.getElementById('monthlyReportPeriodSubtitle').textContent = `รอบรายงาน: ${periodLabel}`;
+      document.getElementById('geccPeriodSubtitle').textContent = `รอบข้อมูล: ${periodLabel}`;
+
+      const reqs = getFilteredMonthlyRequests();
+      const rows = computeMonthlyBreakdownByForm(reqs);
+
+      const tbody = document.getElementById('monthlyFormBreakdownBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545]">${r.code}</td>
+          <td class="py-2 px-2.5">${r.title}</td>
+          <td class="py-2 px-2.5 text-center font-bold">${r.total}</td>
+          <td class="py-2 px-2.5 text-center">${r.received}</td>
+          <td class="py-2 px-2.5 text-center">${r.atProvince}</td>
+          <td class="py-2 px-2.5 text-center">${r.paused}</td>
+          <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">${r.approved}</td>
+          <td class="py-2 px-2.5 text-center">${r.slaPass}</td>
+          <td class="py-2 px-2.5 text-center ${r.slaFail > 0 ? 'text-rose-600 font-bold' : ''}">${r.slaFail}</td>
+          <td class="py-2 px-2.5 text-right font-heading font-bold">${r.total > 0 ? r.pct + '%' : '-'}</td>
+        </tr>
+      `).join('');
+
+      const sumTotal = rows.reduce((s, x) => s + x.total, 0);
+      const sumRec = rows.reduce((s, x) => s + x.received, 0);
+      const sumProv = rows.reduce((s, x) => s + x.atProvince, 0);
+      const sumPause = rows.reduce((s, x) => s + x.paused, 0);
+      const sumApp = rows.reduce((s, x) => s + x.approved, 0);
+      const sumPass = rows.reduce((s, x) => s + x.slaPass, 0);
+      const sumFail = rows.reduce((s, x) => s + x.slaFail, 0);
+      const sumPct = sumTotal > 0 ? Math.round((sumPass / sumTotal) * 100) : 100;
+
+      document.getElementById('monthlyFormBreakdownFoot').innerHTML = `
+        <tr>
+          <td colspan="2" class="py-2.5 px-2.5">รวมทั้งสิ้นทุกประเภทแบบ</td>
+          <td class="py-2.5 px-2.5 text-center">${sumTotal}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumRec}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumProv}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumPause}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumApp}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumPass}</td>
+          <td class="py-2.5 px-2.5 text-center">${sumFail}</td>
+          <td class="py-2.5 px-2.5 text-right">${sumTotal > 0 ? sumPct + '%' : '-'}</td>
+        </tr>
+      `;
+
+      renderMonthlyDetailList();
+      renderBottleneckAndSatisfactionStats(reqs);
+      renderDetailedStageDurationTable();
+    }
+
+    function onReportMonthRangeChange(changed) {
+      const fromSel = document.getElementById('reportMonthFrom');
+      const toSel = document.getElementById('reportMonthTo');
+      const wrap = document.getElementById('reportMonthToWrap');
+      if (fromSel.value === 'ALL') {
+        wrap.classList.add('hidden');
+      } else {
+        wrap.classList.remove('hidden');
+        if (changed === 'FROM' || toSel.value < fromSel.value) {
+          toSel.value = fromSel.value;
+        }
+      }
+      renderAnalyticsView();
+    }
+
+    function resetReportRangeToAll() {
+      document.getElementById('reportMonthFrom').value = 'ALL';
+      document.getElementById('reportMonthToWrap').classList.add('hidden');
+      renderAnalyticsView();
+    }
+
+    function getFilteredMonthlyRequests() {
+      const fromVal = document.getElementById('reportMonthFrom')?.value || 'ALL';
+      const toVal = document.getElementById('reportMonthTo')?.value || fromVal;
+      return (appState.requests || []).filter(r => {
+        if (fromVal === 'ALL') return true;
+        const ym = (r.submittedDate || '').slice(0, 7);
+        return ym >= fromVal && ym <= toVal;
+      });
+    }
+
+    function getMonthlyPeriodLabel() {
+      const fromVal = document.getElementById('reportMonthFrom')?.value || 'ALL';
+      const toVal = document.getElementById('reportMonthTo')?.value || fromVal;
+      if (fromVal === 'ALL') return 'ทั้งหมด (สะสมทั้งหมด)';
+      const fmt = (ym) => {
+        const [y, m] = ym.split('-');
+        return `${THAI_MONTHS_FULL[parseInt(m, 10) - 1]} ${parseInt(y, 10) + 543}`;
+      };
+      return fromVal === toVal ? fmt(fromVal) : `${fmt(fromVal)} ถึง ${fmt(toVal)}`;
+    }
+
+    function computeMonthlyBreakdownByForm(reqs) {
+      const forms = [
+        { code: 'ภ.พ.01', title: 'คำขอจดทะเบียนภาษีมูลค่าเพิ่ม' },
+        { code: 'ภ.พ.08', title: 'คำขอแจ้งโอน/รับโอน/ควบรวมกิจการ' },
+        { code: 'ภ.พ.09', title: 'คำขอแจ้งเปลี่ยนแปลงทะเบียน VAT' },
+        { code: 'อื่นๆ', title: 'คำร้องทั่วไป / ใบแทน / คัดสำเนา' }
+      ];
+      return forms.map(f => {
+        const list = reqs.filter(r => r.formType === f.code);
+        let received = 0, atProvince = 0, paused = 0, approved = 0, slaPass = 0, slaFail = 0;
+        list.forEach(r => {
+          if (r.status === 'RECEIVED') received++;
+          if (['SENT_TO_PROVINCE', 'INSPECTING_SITE', 'RESUMED_SENT_DOC'].includes(r.status)) atProvince++;
+          if (r.status === 'PAUSED_MISSING_DOC') paused++;
+          if (['APPROVED_READY', 'DELIVERED_CLOSED'].includes(r.status)) approved++;
+          const sla = evaluateRequestSLA(r);
+          if (sla.slaLevel === 'OVERDUE' || sla.slaLevel === 'OVERDUE_DONE') slaFail++;
+          else if (sla.slaLevel !== 'CANCELLED') slaPass++;
+        });
+        const pct = list.length > 0 ? Math.round((slaPass / list.length) * 100) : 100;
+        return { ...f, total: list.length, received, atProvince, paused, approved, slaPass, slaFail, pct };
+      });
+    }
+
+    function renderMonthlyDetailList() {
+      const formFilter = document.getElementById('reportFormTypeDetailFilter')?.value || 'ALL';
+      const reqs = getFilteredMonthlyRequests().filter(r => formFilter === 'ALL' || r.formType === formFilter);
+      document.getElementById('monthlyDetailCountLabel').textContent = reqs.length;
+
+      const tbody = document.getElementById('monthlyDetailTableBody');
+      if (reqs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่มีรายการคำร้องในช่วงเวลาที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = reqs.map(r => {
+        const st = STATUS_META[r.status] || { label: r.status, badgeClass: 'bg-slate-100 text-slate-700' };
+        const sla = evaluateRequestSLA(r);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545]">${r.requestNo}</td>
+            <td class="py-2 px-2.5 whitespace-nowrap">${formatThaiDate(r.submittedDate)}</td>
+            <td class="py-2 px-2.5"><strong>${r.formType}</strong> • ${r.formPurpose}</td>
+            <td class="py-2 px-2.5">${r.taxpayerName}</td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-heading ${st.badgeClass}">${st.label}</span></td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-heading ${sla.slaBadgeClass}">${sla.slaLabel}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBottleneckAndSatisfactionStats(reqs) {
+      const stageData = reqs.map(r => computeRequestStageDurations(r));
+      const avg1 = stageData.length ? (stageData.reduce((s, x) => s + x.stage1Days, 0) / stageData.length).toFixed(1) : '0.0';
+      const provList = stageData.filter(x => x.stage2Days !== null);
+      const avg2 = provList.length ? (provList.reduce((s, x) => s + x.stage2Days, 0) / provList.length).toFixed(1) : '0.0';
+      const appList = stageData.filter(x => x.stage4Days !== null);
+      const avg4 = appList.length ? (appList.reduce((s, x) => s + x.stage4Days, 0) / appList.length).toFixed(1) : '0.0';
+
+      document.getElementById('bottleneckStatsContainer').innerHTML = `
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between">
+          <span>1. สรรพากรพื้นที่สาขาบัวใหญ่ (รับเรื่อง → นำส่ง สท.นครราชสีมา 1)</span>
+          <strong class="font-heading text-sky-900">เฉลี่ย ${avg1} วันทำการ</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+          <span>2. สรรพากรพื้นที่นครราชสีมา 1 (พิจารณา → อนุมัติ)</span>
+          <strong class="font-heading text-indigo-900">เฉลี่ย ${avg2} วันทำการ</strong>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <span>3. ขั้นตอนอนุมัติ → ส่งมอบเอกสาร / ปิดงาน</span>
+          <strong class="font-heading text-emerald-900">เฉลี่ย ${avg4} วันทำการ</strong>
+        </div>
+      `;
+
+      const rated = reqs.filter(r => Number(r.satisfactionRating) >= 1);
+      const avgScore = rated.length ? (rated.reduce((s, r) => s + Number(r.satisfactionRating), 0) / rated.length).toFixed(2) : '0.00';
+      const satisfiedCount = rated.filter(r => Number(r.satisfactionRating) >= 4).length;
+      const satisfiedPct = rated.length ? Math.round((satisfiedCount / rated.length) * 100) : 0;
+
+      document.getElementById('geccStatsContainer').innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[11px] text-amber-800">คะแนนเฉลี่ย</div>
+            <div class="font-heading text-xl font-bold text-amber-900">${avgScore} / 5</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] text-emerald-800">พึงพอใจระดับดีขึ้นไป</div>
+            <div class="font-heading text-xl font-bold text-emerald-900">${rated.length ? satisfiedPct + '%' : '-'}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-[11px] text-blue-800">ผู้ร่วมประเมิน</div>
+            <div class="font-heading text-xl font-bold text-[#0B2545]">${rated.length} ราย</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          ${[5, 4, 3, 2, 1].map(star => {
+            const cnt = rated.filter(r => Number(r.satisfactionRating) === star).length;
+            const pct = rated.length ? Math.round((cnt / rated.length) * 100) : 0;
+            return `
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="w-12 font-heading font-semibold text-amber-700">${star} ดาว</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full bg-amber-400" style="width: ${pct}%"></div>
+                </div>
+                <span class="w-16 text-right text-slate-600">${cnt} ราย (${pct}%)</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function computeRequestStageDurations(req) {
+      const todayIso = getActiveTodayIso();
+      const sla = evaluateRequestSLA(req);
+      const logs = Array.isArray(req.logs) ? req.logs : [];
+
+      const findActorByKeywords = (keywords) => {
+        for (let i = logs.length - 1; i >= 0; i--) {
+          const txt = logs[i].text || '';
+          if (keywords.some(kw => txt.includes(kw))) {
+            return (logs[i].by || '-').replace(/\s*\([^)]*\)/g, '');
+          }
+        }
+        return '-';
+      };
+
+      const stage1Officer = findActorByKeywords(['รับคำร้อง', 'นำส่งสรรพากรพื้นที่นครราชสีมา 1']);
+      const stage2Officer = findActorByKeywords(['อนุมัติ', 'นำส่งสรรพากรพื้นที่นครราชสีมา 1']);
+      const stage3Officer = findActorByKeywords(['ขอเอกสารเพิ่มเติม', 'เอกสารเพิ่มเติม']);
+      const stage4Officer = findActorByKeywords(['ส่งมอบ', 'อนุมัติ']);
+
+      const stage1End = req.sentToProvinceDate || (req.status === 'RECEIVED' ? todayIso : req.submittedDate);
+      const stage1Days = Math.max(0, countBusinessDaysBetween(req.submittedDate, stage1End));
+
+      let stage3Days = req.pausedBusinessDays || 0;
+      if (req.status === 'PAUSED_MISSING_DOC' && req.pauseStartDate) {
+        stage3Days += countBusinessDaysBetween(req.pauseStartDate, todayIso);
+      }
+
+      let stage2Days = null;
+      if (req.sentToProvinceDate) {
+        const provEnd = req.provinceApprovedDate || (['APPROVED_READY', 'DELIVERED_CLOSED'].includes(req.status) ? (req.approvalReceivedDate || todayIso) : todayIso);
+        stage2Days = Math.max(0, countBusinessDaysBetween(req.sentToProvinceDate, provEnd) - stage3Days);
+      }
+
+      let stage4Days = null;
+      if (req.provinceApprovedDate) {
+        const closeEnd = req.pickupDate || todayIso;
+        stage4Days = Math.max(0, countBusinessDaysBetween(req.provinceApprovedDate, closeEnd));
+      }
+
+      const endNetIso = req.provinceApprovedDate || req.pickupDate || todayIso;
+      const netDays = Math.max(0, countBusinessDaysBetween(req.submittedDate, endNetIso) - stage3Days);
+
+      return {
+        req,
+        sla,
+        stage1Days,
+        stage1Officer,
+        stage2Days,
+        stage2Officer,
+        stage3Days,
+        stage3Officer,
+        stage4Days,
+        stage4Officer,
+        netDays
+      };
+    }
+
+    function renderDetailedStageDurationTable() {
+      const formFilter = document.getElementById('stageReportFormFilter')?.value || 'ALL';
+      const reqs = getFilteredMonthlyRequests().filter(r => formFilter === 'ALL' || r.formType === formFilter);
+      const items = reqs.map(r => computeRequestStageDurations(r));
+
+      const tbody = document.getElementById('stageDurationTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400">ไม่มีรายการคำร้องตามเงื่อนไขที่เลือก</td></tr>`;
+        document.getElementById('stageDurationTableFoot').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = items.map((d, idx) => {
+        const st = STATUS_META[d.req.status] || { label: d.req.status, badgeClass: 'bg-slate-100 text-slate-700' };
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2 text-center text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545] whitespace-nowrap">${d.req.requestNo}</td>
+            <td class="py-2 px-2 font-semibold">${d.req.formType}</td>
+            <td class="py-2 px-2.5">${d.req.taxpayerName}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">${formatThaiDate(d.req.submittedDate)}</td>
+            <td class="py-2 px-2 text-center bg-sky-50/40">
+              <div class="font-bold text-sky-900">${d.stage1Days} วัน</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[110px] mx-auto" title="${d.stage1Officer}">${d.stage1Officer}</div>
+            </td>
+            <td class="py-2 px-2 text-center bg-indigo-50/40">
+              <div class="font-bold text-indigo-900">${d.stage2Days !== null ? d.stage2Days + ' วัน' : '-'}</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[110px] mx-auto" title="${d.stage2Officer}">${d.stage2Days !== null ? d.stage2Officer : '-'}</div>
+            </td>
+            <td class="py-2 px-2 text-center bg-amber-50/40">
+              <div class="font-bold text-amber-900">${d.stage3Days} วัน</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[110px] mx-auto" title="${d.stage3Officer}">${d.stage3Days > 0 ? d.stage3Officer : '-'}</div>
+            </td>
+            <td class="py-2 px-2 text-center bg-emerald-50/40">
+              <div class="font-bold text-emerald-900">${d.stage4Days !== null ? d.stage4Days + ' วัน' : '-'}</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[110px] mx-auto" title="${d.stage4Officer}">${d.stage4Days !== null ? d.stage4Officer : '-'}</div>
+            </td>
+            <td class="py-2 px-2 text-center whitespace-nowrap font-heading font-bold">
+              ${d.netDays} / ${d.sla.slaDays} วัน
+            </td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-heading ${st.badgeClass}">${st.label}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg1 = (items.reduce((s, x) => s + x.stage1Days, 0) / items.length).toFixed(1);
+      const s2List = items.filter(x => x.stage2Days !== null);
+      const avg2 = s2List.length ? (s2List.reduce((s, x) => s + x.stage2Days, 0) / s2List.length).toFixed(1) : '-';
+      const avg3 = (items.reduce((s, x) => s + x.stage3Days, 0) / items.length).toFixed(1);
+      const s4List = items.filter(x => x.stage4Days !== null);
+      const avg4 = s4List.length ? (s4List.reduce((s, x) => s + x.stage4Days, 0) / s4List.length).toFixed(1) : '-';
+      const avgNet = (items.reduce((s, x) => s + x.netDays, 0) / items.length).toFixed(1);
+
+      document.getElementById('stageDurationTableFoot').innerHTML = `
+        <tr>
+          <td colspan="5" class="py-2.5 px-2.5 text-right">ค่าเฉลี่ยระยะเวลาดำเนินการ (${items.length} คำร้อง):</td>
+          <td class="py-2.5 px-2 text-center">${avg1} วัน</td>
+          <td class="py-2.5 px-2 text-center">${avg2 !== '-' ? avg2 + ' วัน' : '-'}</td>
+          <td class="py-2.5 px-2 text-center">${avg3} วัน</td>
+          <td class="py-2.5 px-2 text-center">${avg4 !== '-' ? avg4 + ' วัน' : '-'}</td>
+          <td class="py-2.5 px-2 text-center">${avgNet} วัน</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function printDetailedStageDurationReportA4Landscape() {
+      const formFilter = document.getElementById('stageReportFormFilter')?.value || 'ALL';
+      const periodLabel = getMonthlyPeriodLabel();
+      const reqs = getFilteredMonthlyRequests().filter(r => formFilter === 'ALL' || r.formType === formFilter);
+      const items = reqs.map(r => computeRequestStageDurations(r));
+
+      const html = `
+        <div class="a4-report-doc" style="font-family: 'Sarabun', sans-serif; color: #1E293B; width: 100%; max-width: 273mm; margin: 0 auto; box-sizing: border-box; font-size: 11px; line-height: 1.45;">
+          <div class="pdf-no-break" style="border-bottom: 2px solid #0B2545; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              ${getRevenueDeptLogoSvg(44)}
+              <div>
+                <div style="font-size: 15px; font-weight: 700; color: #0B2545;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                <div style="font-size: 12.5px; font-weight: 600; color: #334155;">รายงานสรุปโดยละเอียดของแต่ละคำร้อง (ระยะเวลาดำเนินการและเจ้าหน้าที่ผู้อัปเดตแต่ละขั้นตอน)</div>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 10.5px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 6px; padding: 5px 9px;">
+              <div><strong>รอบรายงาน:</strong> ${periodLabel} (${formFilter === 'ALL' ? 'ทุกประเภทแบบ' : formFilter})</div>
+              <div><strong>วันที่พิมพ์:</strong> ${formatThaiDate(getActiveTodayIso(), true)}</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; margin-bottom: 16px;">
+            <thead style="display: table-header-group;">
+              <tr style="background: #0B2545; color: #FFFFFF; font-weight: 700;">
+                <th style="border: 1px solid #334155; padding: 5px 2px; width: 4%; text-align: center;">ที่</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 11%; text-align: center;">เลขคำร้อง</th>
+                <th style="border: 1px solid #334155; padding: 5px 2px; width: 6%; text-align: center;">แบบ</th>
+                <th style="border: 1px solid #334155; padding: 5px 5px; width: 19%; text-align: left;">ผู้ยื่นคำร้อง</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 9%; text-align: center;">วันที่รับเรื่อง</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 11%; text-align: center;">1. สาขาบัวใหญ่<br/>(วัน / ผู้อัปเดต)</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 11%; text-align: center;">2. สท.นครราชสีมา 1<br/>(วัน / ผู้อัปเดต)</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 9%; text-align: center;">3. รอเอกสาร<br/>(วัน / ผู้อัปเดต)</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 10%; text-align: center;">4. อนุมัติ→ปิดงาน<br/>(วัน / ผู้อัปเดต)</th>
+                <th style="border: 1px solid #334155; padding: 5px 3px; width: 10%; text-align: center;">รวมสุทธิ / SLA</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.length === 0
+                ? `<tr><td colspan="10" style="border: 1px solid #CBD5E1; padding: 12px; text-align: center;">ไม่มีรายการคำร้องในรอบที่เลือก</td></tr>`
+                : items.map((d, idx) => `
+                  <tr style="background: ${idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF'}; page-break-inside: avoid; break-inside: avoid;">
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 2px; text-align: center;">${idx + 1}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center; font-weight: 700; color: #0B2545;">${d.req.requestNo}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 2px; text-align: center;">${d.req.formType}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 5px; overflow-wrap: break-word; word-break: break-word;">${d.req.taxpayerName}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center;">${formatThaiDate(d.req.submittedDate)}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center;"><strong>${d.stage1Days} วัน</strong><br/><span style="font-size: 9px; color: #475569;">${d.stage1Officer}</span></td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center;"><strong>${d.stage2Days !== null ? d.stage2Days + ' วัน' : '-'}</strong><br/><span style="font-size: 9px; color: #475569;">${d.stage2Days !== null ? d.stage2Officer : '-'}</span></td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center;"><strong>${d.stage3Days} วัน</strong><br/><span style="font-size: 9px; color: #475569;">${d.stage3Days > 0 ? d.stage3Officer : '-'}</span></td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center;"><strong>${d.stage4Days !== null ? d.stage4Days + ' วัน' : '-'}</strong><br/><span style="font-size: 9px; color: #475569;">${d.stage4Days !== null ? d.stage4Officer : '-'}</span></td>
+                    <td style="border: 1px solid #CBD5E1; padding: 4px 3px; text-align: center; font-weight: 700;">${d.netDays} / ${d.sla.slaDays} วัน</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+
+          <div class="pdf-no-break" style="clear: both; width: 100%; border-top: 1px solid #CBD5E1; padding-top: 12px; margin-top: 14px; display: flex; justify-content: space-around; align-items: flex-start; gap: 16px;">
+            ${buildPdfSignatureBox({
+              rolePrefix: 'ลงชื่อ',
+              roleSuffix: 'ผู้จัดทำรายงาน',
+              fullName: currentUser ? currentUser.fullName : '',
+              positionLine: `ตำแหน่ง ${currentUser ? currentUser.position : 'เจ้าพนักงาน'}`,
+              dateLine: `วันที่ ${formatThaiDate(getActiveTodayIso(), true)}`
+            })}
+            ${buildPdfSignatureBox({
+              rolePrefix: 'ลงชื่อ',
+              roleSuffix: 'ผู้ตรวจ / รับรอง',
+              fullName: '',
+              positionLine: 'ตำแหน่ง สรรพากรอำเภอ',
+              dateLine: 'วันที่ ........../..................../..........'
+            })}
+          </div>
+        </div>
+      `;
+
+      openA4Preview(
+        `รายงานสรุประยะเวลารายขั้นตอน (A4 แนวนอน) • ${periodLabel}`,
+        html,
+        `รายงานระยะเวลารายขั้นตอน_สาขาบัวใหญ่_${getActiveTodayIso()}.pdf`,
+        null,
+        'landscape'
+      );
+    }
+
+    function printGeccReportA4() {
+      const periodLabel = getMonthlyPeriodLabel();
+      const reqs = getFilteredMonthlyRequests();
+      const rated = reqs.filter(r => Number(r.satisfactionRating) >= 1);
+      const avgScore = rated.length ? (rated.reduce((s, r) => s + Number(r.satisfactionRating), 0) / rated.length).toFixed(2) : '0.00';
+
+      const html = `
+        <div class="a4-report-doc" style="font-family: 'Sarabun', sans-serif; color: #1E293B; width: 100%; max-width: 186mm; margin: 0 auto; box-sizing: border-box; font-size: 12px; line-height: 1.5;">
+          <div class="pdf-no-break" style="border-bottom: 2px solid #0B2545; padding-bottom: 10px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              ${getRevenueDeptLogoSvg(48)}
+              <div>
+                <div style="font-size: 16px; font-weight: 700; color: #0B2545;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                <div style="font-size: 13px; font-weight: 600; color: #334155;">รายงานสรุปผลประเมินความพึงพอใจการให้บริการ</div>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 11px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 10px;">
+              <div><strong>รอบรายงาน:</strong> ${periodLabel}</div>
+              <div><strong>วันที่พิมพ์:</strong> ${formatThaiDate(getActiveTodayIso(), true)}</div>
+            </div>
+          </div>
+
+          <div class="pdf-no-break" style="display: flex; gap: 12px; margin-bottom: 16px;">
+            <div style="flex: 1; border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px; text-align: center; background: #FFFBEB;">
+              <div style="font-size: 11px; color: #92400E;">คะแนนความพึงพอใจเฉลี่ย</div>
+              <div style="font-size: 20px; font-weight: 700; color: #78350F;">${avgScore} / 5.00</div>
+            </div>
+            <div style="flex: 1; border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px; text-align: center; background: #F0F9FF;">
+              <div style="font-size: 11px; color: #075985;">จำนวนผู้ร่วมประเมินทั้งสิ้น</div>
+              <div style="font-size: 20px; font-weight: 700; color: #0B2545;">${rated.length} ราย</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; margin-bottom: 20px;">
+            <thead style="display: table-header-group;">
+              <tr style="background: #0B2545; color: #FFFFFF; font-weight: 700;">
+                <th style="border: 1px solid #334155; padding: 6px; width: 22%; text-align: center;">ระดับคะแนน</th>
+                <th style="border: 1px solid #334155; padding: 6px; width: 38%; text-align: left;">ความหมายระดับความพึงพอใจ</th>
+                <th style="border: 1px solid #334155; padding: 6px; width: 20%; text-align: center;">จำนวน (ราย)</th>
+                <th style="border: 1px solid #334155; padding: 6px; width: 20%; text-align: right;">ร้อยละ (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${[5, 4, 3, 2, 1].map(star => {
+                const cnt = rated.filter(r => Number(r.satisfactionRating) === star).length;
+                const pct = rated.length ? ((cnt / rated.length) * 100).toFixed(1) : '0.0';
+                return `
+                  <tr style="page-break-inside: avoid; break-inside: avoid;">
+                    <td style="border: 1px solid #CBD5E1; padding: 6px; text-align: center; font-weight: 700;">${star} ดาว</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 6px;">${getSatisfactionLevelText(star)}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 6px; text-align: center;">${cnt}</td>
+                    <td style="border: 1px solid #CBD5E1; padding: 6px; text-align: right;">${pct}%</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+
+          <div class="pdf-no-break" style="clear: both; width: 100%; border-top: 1px solid #CBD5E1; padding-top: 16px; margin-top: 18px; display: flex; justify-content: space-around; align-items: flex-start; gap: 16px;">
+            ${buildPdfSignatureBox({
+              rolePrefix: 'ลงชื่อ',
+              roleSuffix: 'ผู้จัดทำรายงาน',
+              fullName: currentUser ? currentUser.fullName : '',
+              positionLine: `ตำแหน่ง ${currentUser ? currentUser.position : 'เจ้าพนักงาน'}`,
+              dateLine: `วันที่ ${formatThaiDate(getActiveTodayIso(), true)}`
+            })}
+            ${buildPdfSignatureBox({
+              rolePrefix: 'ลงชื่อ',
+              roleSuffix: 'ผู้ตรวจ / รับรอง',
+              fullName: '',
+              positionLine: 'ตำแหน่ง สรรพากรอำเภอ',
+              dateLine: 'วันที่ ........../..................../..........'
+            })}
+          </div>
+        </div>
+      `;
+
+      openA4Preview(`รายงานผลประเมินความพึงพอใจขนาด A4 • ${periodLabel}`, html, `รายงานประเมินความพึงพอใจ_สาขาบัวใหญ่_${getActiveTodayIso()}.pdf`);
+    }
+
+    function exportCsvReport() {
+      const reqs = getFilteredMonthlyRequests();
+      const headers = ['เลขคำร้อง', 'วันที่รับเรื่อง', 'ประเภทแบบ', 'วัตถุประสงค์', 'ชื่อผู้ประกอบการ', 'เลขผู้เสียภาษี', 'สถานะ', 'กำหนดเสร็จ(SLA)'];
+      const lines = [headers.join(',')];
+      reqs.forEach(r => {
+        const sla = evaluateRequestSLA(r);
+        lines.push([
+          r.requestNo,
+          r.submittedDate,
+          r.formType,
+          `"${r.formPurpose}"`,
+          `"${r.taxpayerName}"`,
+          `"${r.taxId}"`,
+          `"${STATUS_META[r.status]?.label || r.status}"`,
+          sla.effectiveDueDate
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `รายงานคำร้อง_สาขาบัวใหญ่_${getActiveTodayIso()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV รายงานคำร้องเรียบร้อยแล้ว', 'success');
+    }
+
+    function exportDetailedStageDurationCsv() {
+      const formFilter = document.getElementById('stageReportFormFilter')?.value || 'ALL';
+      const reqs = getFilteredMonthlyRequests().filter(r => formFilter === 'ALL' || r.formType === formFilter);
+      const items = reqs.map(r => computeRequestStageDurations(r));
+      const headers = [
+        'เลขคำร้อง', 'ประเภทแบบ', 'ผู้ยื่นคำร้อง', 'วันที่รับเรื่อง',
+        'ขั้นตอน1_สาขาบัวใหญ่(วัน)', 'ผู้อัปเดต_ขั้นตอน1',
+        'ขั้นตอน2_สท.นครราชสีมา1(วัน)', 'ผู้อัปเดต_ขั้นตอน2',
+        'ขั้นตอน3_รอเอกสารเพิ่ม(วัน)', 'ผู้อัปเดต_ขั้นตอน3',
+        'ขั้นตอน4_อนุมัติถึงปิดงาน(วัน)', 'ผู้อัปเดต_ขั้นตอน4',
+        'รวมวันทำการสุทธิ', 'กรอบSLA(วัน)'
+      ];
+      const lines = [headers.join(',')];
+      items.forEach(d => {
+        lines.push([
+          d.req.requestNo,
+          d.req.formType,
+          `"${d.req.taxpayerName}"`,
+          d.req.submittedDate,
+          d.stage1Days,
+          `"${d.stage1Officer}"`,
+          d.stage2Days !== null ? d.stage2Days : '',
+          `"${d.stage2Days !== null ? d.stage2Officer : '-'}"`,
+          d.stage3Days,
+          `"${d.stage3Days > 0 ? d.stage3Officer : '-'}"`,
+          d.stage4Days !== null ? d.stage4Days : '',
+          `"${d.stage4Days !== null ? d.stage4Officer : '-'}"`,
+          d.netDays,
+          d.sla.slaDays
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `รายงานระยะเวลารายขั้นตอน_สาขาบัวใหญ่_${getActiveTodayIso()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV ระยะเวลารายขั้นตอนเรียบร้อยแล้ว', 'success');
+    }
+
+    function exportGeccStatsCsv() {
+      const reqs = getFilteredMonthlyRequests();
+      const rated = reqs.filter(r => Number(r.satisfactionRating) >= 1);
+      const headers = ['ระดับคะแนน(ดาว)', 'ความหมาย', 'จำนวนผู้ประเมิน(ราย)', 'ร้อยละ'];
+      const lines = [headers.join(',')];
+      [5, 4, 3, 2, 1].forEach(star => {
+        const cnt = rated.filter(r => Number(r.satisfactionRating) === star).length;
+        const pct = rated.length ? ((cnt / rated.length) * 100).toFixed(1) : '0.0';
+        lines.push([star, `"${getSatisfactionLevelText(star)}"`, cnt, `${pct}%`].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `สถิติความพึงพอใจ_สาขาบัวใหญ่_${getActiveTodayIso()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV สถิติความพึงพอใจเรียบร้อยแล้ว', 'success');
+    }
+
     // -----------------------------------------------------------------------
     // 10. A4 PRINTING & DIRECT PDF DOWNLOAD ENGINE (COMPACT A4 FIT)
     // -----------------------------------------------------------------------
