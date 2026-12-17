@@ -712,11 +712,11 @@
             </div>
 
             <div>
-              <label class="block font-heading font-semibold text-slate-700 mb-1">LINE Messaging API Webhook / Proxy URL (Google Apps Script)</label>
-              <input type="text" id="cfgLineWebhookUrl" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px]" />
+              <label class="block font-heading font-semibold text-slate-700 mb-1">Google Apps Script Email Webhook URL</label>
+              <input type="text" id="cfgEmailWebhookUrl" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px]" />
               <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1.5">
                 <button type="button" onclick="copyLineAppsScript()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-heading text-[11px] font-semibold">
-                  <i class="fa-solid fa-code mr-1"></i>คัดลอกสคริปต์ LINE API
+                  <i class="fa-solid fa-code mr-1"></i>คัดลอกสคริปต์ API
                 </button>
                 <button type="button" onclick="testSendLineOa()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-heading text-[11px] font-semibold">
                   <i class="fa-solid fa-paper-plane mr-1"></i>ทดสอบส่ง LINE
@@ -1296,7 +1296,6 @@
                   </button>
                 </div>
               </div>
-            </div>
             </div>
 
             <!-- Section C: Admin-Only Satisfaction Evaluation & Comments Table -->
@@ -3183,10 +3182,20 @@
         const isAdmin = currentUser && currentUser.role === 'Admin';
         document.getElementById('adminAccessDeniedBox')?.classList.toggle('hidden', isAdmin);
         document.getElementById('adminContentBox')?.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) renderAdminTab();
       }
       if (tabName === 'dashboard') {
         refreshDashboardKpis();
         renderRequestsTable();
+      }
+      if (tabName === 'analytics') {
+        renderAnalyticsTab();
+      }
+      if (tabName === 'emails') {
+        renderEmailTab();
+      }
+      if (tabName === 'line') {
+        renderLineTab();
       }
     }
 
@@ -3276,6 +3285,1546 @@
       updateEmailOutboxBadge();
       updateLineOutboxBadge();
       applyDemoLoginVisibility();
+      if (!document.getElementById('tab_analytics')?.classList.contains('hidden')) renderAnalyticsTab();
+      if (!document.getElementById('tab_emails')?.classList.contains('hidden')) renderEmailTab();
+      if (!document.getElementById('tab_line')?.classList.contains('hidden')) renderLineTab();
+      if (!document.getElementById('tab_admin')?.classList.contains('hidden') && currentUser?.role === 'Admin') renderAdminTab();
+    }
+
+    // -----------------------------------------------------------------------
+    // Helper: Escape HTML & Utility
+    // -----------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getStatusShortLabel(status) {
+      const m = STATUS_META[status];
+      return m ? m.label : status;
+    }
+
+    // -----------------------------------------------------------------------
+    // Request Detail Modal (ปุ่ม "จัดการ")
+    // -----------------------------------------------------------------------
+    function openDetailModal(reqId) {
+      const req = (appState.requests || []).find(r => r.id === reqId);
+      if (!req) {
+        showToast('ไม่พบข้อมูลคำร้องที่เลือก', 'error');
+        return;
+      }
+      activeDetailRequestId = reqId;
+      const sla = evaluateRequestSLA(req);
+
+      document.getElementById('dmRequestNo').textContent = req.requestNo || '-';
+      document.getElementById('dmFormTypeBadge').textContent = `${req.formType} • ${req.formPurpose || ''}`;
+      document.getElementById('dmTaxpayerName').textContent = `${req.taxpayerName} (เลขผู้เสียภาษี: ${req.taxId || '-'})`;
+      document.getElementById('dmSecretCode').textContent = req.secretCode || '-';
+
+      const badgeBox = document.getElementById('dmSlaBadgeContainer');
+      if (badgeBox) {
+        badgeBox.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full border text-[11px] font-heading ${sla.slaBadgeClass}">${sla.slaLabel}</span>
+            <span class="text-slate-600 text-[11px]">วันที่รับเรื่อง: <strong>${formatThaiDate(req.submittedDate)}</strong> • กำหนดเสร็จ: <strong>${formatThaiDate(sla.effectiveDueDate)}</strong></span>
+          </div>`;
+      }
+
+      const contactCard = document.getElementById('dmContactCard');
+      if (contactCard) {
+        contactCard.innerHTML = `
+          <div class="font-heading font-bold text-[#0B2545] mb-1.5"><i class="fa-solid fa-address-card text-blue-600 mr-1.5"></i>ข้อมูลผู้ยื่นคำร้อง</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+            <div><strong>ผู้ประกอบการ:</strong> ${escapeHtml(req.taxpayerName)}</div>
+            <div><strong>เลขผู้เสียภาษี:</strong> <span class="font-mono">${escapeHtml(req.taxId || '-')}</span></div>
+            <div><strong>เบอร์โทร:</strong> ${escapeHtml(req.phone || '-')}</div>
+            <div><strong>อีเมล:</strong> ${escapeHtml(req.email || '-')}</div>
+            <div><strong>LINE ID:</strong> ${escapeHtml(req.lineId || '-')}</div>
+            <div><strong>เลขที่หนังสือนำส่ง:</strong> ${escapeHtml(req.dispatchDocNo || '-')}</div>
+            ${req.sentToProvinceDate ? `<div><strong>วันที่นำส่ง สท.นครราชสีมา 1:</strong> ${formatThaiDate(req.sentToProvinceDate)}</div>` : ''}
+            ${req.provinceApprovedDate ? `<div><strong>วันที่ สท.นครราชสีมา 1 อนุมัติ:</strong> ${formatThaiDate(req.provinceApprovedDate)}</div>` : ''}
+            ${req.pickupDate ? `<div class="text-emerald-800"><strong>วันที่ปิดงาน / ส่งมอบ:</strong> ${formatThaiDate(req.pickupDate)}</div>` : ''}
+          </div>
+          ${req.missingDocs && req.missingDocs.length ? `
+            <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              <div class="font-heading font-semibold text-[11px] mb-1">เอกสารที่ขอเพิ่มเติม:</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-[11px]">${req.missingDocs.map(d => `<li>${escapeHtml(d)}</li>`).join('')}</ul>
+            </div>` : ''}`;
+      }
+
+      const printHandoverBtn = document.getElementById('dmPrintHandoverBtn');
+      if (printHandoverBtn) {
+        printHandoverBtn.classList.toggle('hidden', req.status !== 'DELIVERED_CLOSED');
+      }
+
+      // Reset Edit Panel
+      document.getElementById('dmEditRequestPanel')?.classList.add('hidden');
+
+      // Populate Status Select
+      const statusSel = document.getElementById('dmNextStatusSelect');
+      if (statusSel) statusSel.value = req.status || 'RECEIVED';
+      document.getElementById('dmDispatchNo').value = req.dispatchDocNo || '';
+      document.getElementById('dmSentDate').value = req.sentToProvinceDate || getActiveTodayIso();
+      document.getElementById('dmProvApprovedDate').value = req.provinceApprovedDate || getActiveTodayIso();
+      document.getElementById('dmApprovalRecDate').value = req.approvalReceivedDate || getActiveTodayIso();
+      document.getElementById('dmPickupDate').value = req.pickupDate || getActiveTodayIso();
+      document.getElementById('dmReceiverName').value = req.receiverName || '';
+      document.getElementById('dmRejectReason').value = req.rejectReason || '';
+      document.getElementById('dmUpdateNote').value = '';
+      onDetailStatusSelectChange();
+
+      renderDetailAttachments(req);
+      renderDetailTimeline(req);
+      openModal('detailModal');
+      setTimeout(initSignaturePad, 100);
+    }
+
+    function onDetailStatusSelectChange() {
+      const val = document.getElementById('dmNextStatusSelect')?.value;
+      document.getElementById('dmDispatchFields')?.classList.toggle('hidden', val !== 'SENT_TO_PROVINCE');
+      document.getElementById('dmMissingDocFields')?.classList.toggle('hidden', val !== 'PAUSED_MISSING_DOC');
+      document.getElementById('dmApproveFields')?.classList.toggle('hidden', val !== 'APPROVED_READY');
+      document.getElementById('dmHandoverFields')?.classList.toggle('hidden', val !== 'DELIVERED_CLOSED');
+      document.getElementById('dmRejectFields')?.classList.toggle('hidden', val !== 'REJECTED_CANCELLED');
+    }
+
+    function renderDetailAttachments(req) {
+      const list = document.getElementById('dmAttachmentsList');
+      if (!list) return;
+      const atts = req.attachments || [];
+      if (!atts.length) {
+        list.innerHTML = `<div class="text-slate-400 text-[11px] text-center py-2">ยังไม่มีไฟล์เอกสารแนบ</div>`;
+        return;
+      }
+      list.innerHTML = atts.map(a => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px]">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 truncate">${escapeHtml(a.name)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(a.category || '')} • ${escapeHtml(a.uploadedAt || '')}</div>
+          </div>
+          ${a.dataUrl && a.dataUrl !== '#' ? `<a href="${a.dataUrl}" download="${escapeHtml(a.name)}" class="text-blue-600 hover:underline shrink-0"><i class="fa-solid fa-download"></i></a>` : ''}
+        </div>`).join('');
+    }
+
+    function renderDetailTimeline(req) {
+      const box = document.getElementById('dmTimelineContainer');
+      if (!box) return;
+      const logs = (req.logs || []).slice().reverse();
+      if (!logs.length) {
+        box.innerHTML = `<div class="text-slate-400 text-[11px] text-center py-2">ยังไม่มีประวัติการดำเนินงาน</div>`;
+        return;
+      }
+      box.innerHTML = logs.map(l => `
+        <div class="p-2.5 rounded-xl bg-white border ${l.visibility === 'INTERNAL' ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200'} text-[11px]">
+          <div class="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+            <span>${escapeHtml(l.time || '')}</span>
+            <span class="${l.visibility === 'INTERNAL' ? 'text-amber-700 font-semibold' : 'text-emerald-700'}">${l.visibility === 'INTERNAL' ? 'ภายใน' : 'สาธารณะ'}</span>
+          </div>
+          <div class="text-slate-800 leading-snug">${escapeHtml(l.text || '')}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">โดย: ${escapeHtml(l.by || '-')}</div>
+        </div>`).join('');
+    }
+
+    function copyDetailSecretCode() {
+      const code = document.getElementById('dmSecretCode')?.textContent || '';
+      if (!code || code === '-') return;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      showToast(`คัดลอกรหัสติดตามผล ${code} แล้ว`, 'success');
+    }
+
+    function toggleEditRequestPanel() {
+      const panel = document.getElementById('dmEditRequestPanel');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (!willOpen) return;
+
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+      document.getElementById('editReqFormType').value = req.formType || 'ภ.พ.01';
+      populateEditFormPurposeOptions();
+      document.getElementById('editReqFormPurpose').value = req.formPurpose || '';
+      document.getElementById('editReqName').value = req.taxpayerName || '';
+      document.getElementById('editReqTaxId').value = req.taxId || '';
+      document.getElementById('editReqPhone').value = req.phone || '';
+      document.getElementById('editReqEmail').value = req.email || '';
+      document.getElementById('editReqLineId').value = req.lineId || '';
+      document.getElementById('editReqLineOptIn').checked = req.lineOptIn !== false;
+
+      currentEditChecklistItems = [...(req.submittedDocsChecklist || [])];
+      renderEditChecklistItems();
+
+      const supDates = document.getElementById('editReqSupervisorDates');
+      const canEditDates = currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin');
+      if (supDates) {
+        supDates.classList.toggle('hidden', !canEditDates);
+        document.getElementById('editReqSubmitDate').value = req.submittedDate || '';
+        document.getElementById('editReqSentDate').value = req.sentToProvinceDate || '';
+        document.getElementById('editReqApprovedDate').value = req.provinceApprovedDate || '';
+        document.getElementById('editReqPickupDate').value = req.pickupDate || '';
+      }
+    }
+
+    function populateEditFormPurposeOptions() {
+      const ft = document.getElementById('editReqFormType')?.value || 'ภ.พ.01';
+      const sel = document.getElementById('editReqFormPurpose');
+      if (!sel) return;
+      const list = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      sel.innerHTML = list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+    }
+
+    function renderEditChecklistItems() {
+      const box = document.getElementById('editReqChecklistItems');
+      if (!box) return;
+      box.innerHTML = currentEditChecklistItems.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+          <span class="truncate">${escapeHtml(item)}</span>
+          <button type="button" onclick="currentEditChecklistItems.splice(${idx},1);renderEditChecklistItems()" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`).join('');
+    }
+
+    function addDocItemInEditPanel() {
+      const input = document.getElementById('editReqNewDocInput');
+      const val = input?.value.trim();
+      if (!val) return;
+      currentEditChecklistItems.push(val);
+      input.value = '';
+      renderEditChecklistItems();
+    }
+
+    function saveEditedRequestInfo() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+      req.formType = document.getElementById('editReqFormType').value;
+      req.formPurpose = document.getElementById('editReqFormPurpose').value;
+      req.taxpayerName = document.getElementById('editReqName').value.trim();
+      req.taxId = document.getElementById('editReqTaxId').value.trim();
+      req.phone = document.getElementById('editReqPhone').value.trim();
+      req.email = document.getElementById('editReqEmail').value.trim();
+      req.lineId = document.getElementById('editReqLineId').value.trim();
+      req.lineOptIn = Boolean(document.getElementById('editReqLineOptIn').checked);
+      req.submittedDocsChecklist = [...currentEditChecklistItems];
+
+      if (currentUser && (currentUser.role === 'Supervisor' || currentUser.role === 'Admin')) {
+        const sDate = document.getElementById('editReqSubmitDate').value;
+        const sentDate = document.getElementById('editReqSentDate').value;
+        const appDate = document.getElementById('editReqApprovedDate').value;
+        const pickDate = document.getElementById('editReqPickupDate').value;
+        if (sDate) req.submittedDate = sDate;
+        if (sentDate !== '') req.sentToProvinceDate = sentDate || null;
+        if (appDate !== '') req.provinceApprovedDate = appDate || null;
+        req.pickupDate = pickDate || null;
+      }
+
+      req.logs.push({
+        time: getCurrentThaiTimestamp(),
+        type: 'EDIT',
+        visibility: 'INTERNAL',
+        text: 'แก้ไขข้อมูลคำร้องและวันที่ดำเนินการ',
+        by: currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าหน้าที่'
+      });
+      recordSystemLog('REQUEST_AUDIT', `แก้ไขข้อมูลคำร้อง ${req.requestNo}`);
+      saveState();
+      refreshAllViews();
+      openDetailModal(req.id);
+      showToast('บันทึกการแก้ไขข้อมูลคำร้องเรียบร้อยแล้ว', 'success');
+    }
+
+    function handleUpdateRequestStatus() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      if (!req) return;
+      const newStatus = document.getElementById('dmNextStatusSelect').value;
+      const note = document.getElementById('dmUpdateNote').value.trim();
+      const visibility = document.querySelector('input[name="dmLogVisibility"]:checked')?.value || 'PUBLIC';
+      const todayIso = getActiveTodayIso();
+
+      if (req.status === 'PAUSED_MISSING_DOC' && newStatus !== 'PAUSED_MISSING_DOC' && req.pauseStartDate) {
+        req.pausedBusinessDays = (req.pausedBusinessDays || 0) + countBusinessDaysBetween(req.pauseStartDate, todayIso);
+        req.pauseStartDate = null;
+      }
+
+      req.status = newStatus;
+      let statusDesc = getStatusShortLabel(newStatus);
+
+      if (newStatus === 'SENT_TO_PROVINCE') {
+        req.dispatchDocNo = document.getElementById('dmDispatchNo').value.trim() || req.dispatchDocNo;
+        req.sentToProvinceDate = document.getElementById('dmSentDate').value || todayIso;
+        statusDesc += req.dispatchDocNo ? ` (เลขหนังสือนำส่ง ${req.dispatchDocNo})` : '';
+      } else if (newStatus === 'PAUSED_MISSING_DOC') {
+        req.pauseStartDate = todayIso;
+        const checkedTags = Array.from(document.querySelectorAll('input[name="missingDocTag"]:checked')).map(el => el.value);
+        const customDoc = document.getElementById('dmCustomMissingDoc').value.trim();
+        if (customDoc) checkedTags.push(customDoc);
+        req.missingDocs = checkedTags;
+      } else if (newStatus === 'APPROVED_READY') {
+        req.provinceApprovedDate = document.getElementById('dmProvApprovedDate').value || todayIso;
+        req.approvalReceivedDate = document.getElementById('dmApprovalRecDate').value || todayIso;
+        clearPendingFieldsOnClose(req, req.provinceApprovedDate);
+      } else if (newStatus === 'DELIVERED_CLOSED') {
+        req.receiverType = document.getElementById('dmReceiverType').value;
+        req.receiverName = document.getElementById('dmReceiverName').value.trim();
+        req.pickupDate = document.getElementById('dmPickupDate').value || todayIso;
+        const canvas = document.getElementById('signatureCanvas');
+        if (canvas) req.signatureData = canvas.toDataURL('image/png');
+        clearPendingFieldsOnClose(req, req.pickupDate);
+      } else if (newStatus === 'REJECTED_CANCELLED') {
+        req.rejectReason = document.getElementById('dmRejectReason').value.trim();
+        clearPendingFieldsOnClose(req, todayIso);
+      }
+
+      req.logs.push({
+        time: getCurrentThaiTimestamp(),
+        type: 'STATUS',
+        visibility,
+        text: note ? `${statusDesc} — ${note}` : statusDesc,
+        by: currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าหน้าที่'
+      });
+
+      recordSystemLog('REQUEST_AUDIT', `อัปเดตสถานะ ${req.requestNo} เป็น ${getStatusShortLabel(newStatus)}`);
+      saveState();
+      refreshAllViews();
+      openDetailModal(req.id);
+      showToast('อัปเดตสถานะคำร้องเรียบร้อยแล้ว', 'success');
+    }
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth || 320;
+      canvas.height = canvas.offsetHeight || 96;
+      ctx.strokeStyle = '#0B2545';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+      canvas.onmousedown = e => { isDrawingSig = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.onmousemove = e => { if (!isDrawingSig) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.onmouseup = () => { isDrawingSig = false; };
+      canvas.onmouseleave = () => { isDrawingSig = false; };
+      canvas.ontouchstart = e => { e.preventDefault(); isDrawingSig = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.ontouchmove = e => { e.preventDefault(); if (!isDrawingSig) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.ontouchend = () => { isDrawingSig = false; };
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function handleUploadAttachment() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      const input = document.getElementById('attFileInput');
+      if (!req || !input?.files?.length) {
+        showToast('กรุณาเลือกไฟล์ก่อนอัปโหลด', 'error');
+        return;
+      }
+      const file = input.files[0];
+      const category = document.getElementById('attDocCategory')?.value || 'เอกสารแนบ';
+      const reader = new FileReader();
+      reader.onload = () => {
+        req.attachments = req.attachments || [];
+        req.attachments.push({
+          id: 'ATT-' + Date.now(),
+          name: file.name,
+          category,
+          uploadedAt: getCurrentThaiTimestamp(),
+          dataUrl: reader.result
+        });
+        input.value = '';
+        saveState();
+        renderDetailAttachments(req);
+        showToast('อัปโหลดไฟล์แนบเรียบร้อยแล้ว', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // -----------------------------------------------------------------------
+    // New Request Modal
+    // -----------------------------------------------------------------------
+    function openNewRequestModal() {
+      document.getElementById('nrSubmittedDate').value = getActiveTodayIso();
+      document.getElementById('nrTaxpayerName').value = '';
+      document.getElementById('nrTaxId').value = '';
+      document.getElementById('nrPhone').value = '';
+      document.getElementById('nrEmail').value = '';
+      document.getElementById('nrLineId').value = '';
+      document.getElementById('nrNote').value = '';
+      onNewRequestFormTypeChange();
+      openModal('newRequestModal');
+    }
+
+    function onNewRequestFormTypeChange() {
+      const ft = document.getElementById('nrFormType')?.value || 'ภ.พ.01';
+      const sel = document.getElementById('nrFormPurpose');
+      if (!sel) return;
+      const list = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      sel.innerHTML = list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      onNewRequestPurposeChange();
+    }
+
+    function onNewRequestPurposeChange() {
+      const ft = document.getElementById('nrFormType')?.value || 'ภ.พ.01';
+      const fp = document.getElementById('nrFormPurpose')?.value || '';
+      const key = `${ft}::${fp}`;
+      const list = (appState.purposeChecklists && appState.purposeChecklists[key]) || DEFAULT_PURPOSE_CHECKLISTS[key] || [];
+      currentNrChecklistItems = list.map(text => ({ text, checked: false }));
+      renderNewRequestChecklist();
+    }
+
+    function renderNewRequestChecklist() {
+      const box = document.getElementById('nrDocumentChecklistContainer');
+      if (!box) return;
+      box.innerHTML = currentNrChecklistItems.map((it, idx) => `
+        <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-100 cursor-pointer">
+          <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="currentNrChecklistItems[${idx}].checked=this.checked;updateNrChecklistCount()" class="rounded text-blue-600" />
+          <span class="text-xs text-slate-700">${escapeHtml(it.text)}</span>
+        </label>`).join('');
+      updateNrChecklistCount();
+    }
+
+    function updateNrChecklistCount() {
+      const checked = currentNrChecklistItems.filter(i => i.checked).length;
+      const cEl = document.getElementById('nrChecklistCheckedCount');
+      const tEl = document.getElementById('nrChecklistTotalCount');
+      if (cEl) cEl.textContent = String(checked);
+      if (tEl) tEl.textContent = String(currentNrChecklistItems.length);
+    }
+
+    function checkAllNewRequestDocs() {
+      currentNrChecklistItems.forEach(i => i.checked = true);
+      renderNewRequestChecklist();
+    }
+
+    function addCustomNewRequestDoc() {
+      const input = document.getElementById('nrCustomDocInput');
+      const val = input?.value.trim();
+      if (!val) return;
+      currentNrChecklistItems.push({ text: val, checked: true });
+      input.value = '';
+      renderNewRequestChecklist();
+    }
+
+    function handleCreateRequest(e) {
+      e.preventDefault();
+      const ft = document.getElementById('nrFormType').value;
+      const fp = document.getElementById('nrFormPurpose').value;
+      const name = document.getElementById('nrTaxpayerName').value.trim();
+      const taxId = document.getElementById('nrTaxId').value.trim();
+      const phone = document.getElementById('nrPhone').value.trim();
+      const email = document.getElementById('nrEmail').value.trim();
+      const lineId = document.getElementById('nrLineId').value.trim() || phone;
+      const submittedDate = document.getElementById('nrSubmittedDate').value || getActiveTodayIso();
+      const note = document.getElementById('nrNote').value.trim();
+
+      const nextNum = String((appState.requests || []).length + 129).padStart(4, '0');
+      const yearTh = parseInt(submittedDate.slice(0, 4), 10) + 543;
+      const randHex = Math.random().toString(16).slice(2, 6).toUpperCase();
+      const newReq = {
+        id: 'REQ-' + Date.now(),
+        requestNo: `PP-${yearTh}-${nextNum}`,
+        secretCode: `BY-${nextNum}-${randHex}`,
+        token: `${randHex.toLowerCase()}-${nextNum}`,
+        formType: ft,
+        formPurpose: fp,
+        taxpayerName: name,
+        taxId,
+        phone,
+        lineId,
+        lineOptIn: Boolean(document.getElementById('nrLineOptIn')?.checked),
+        email,
+        emailOptIn: Boolean(document.getElementById('nrEmailOptIn')?.checked),
+        submittedDate,
+        status: 'RECEIVED',
+        dispatchDocNo: null,
+        sentToProvinceDate: null,
+        pausedBusinessDays: 0,
+        pauseStartDate: null,
+        submittedDocsChecklist: currentNrChecklistItems.filter(i => i.checked).map(i => i.text),
+        missingDocs: [],
+        provinceApprovedDate: null,
+        approvalReceivedDate: null,
+        pickupDate: null,
+        receiverType: null,
+        receiverName: null,
+        signatureData: null,
+        rejectReason: null,
+        attachments: [],
+        assignedTo: currentUser?.id || 'U01',
+        satisfactionRating: null,
+        logs: [{
+          time: getCurrentThaiTimestamp(),
+          type: 'STATUS',
+          visibility: 'PUBLIC',
+          text: `รับคำร้อง ${ft} (${fp}) เรียบร้อยแล้ว${note ? ' — ' + note : ''}`,
+          by: currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าหน้าที่'
+        }]
+      };
+
+      appState.requests.unshift(newReq);
+      recordSystemLog('REQUEST_AUDIT', `รับคำร้องใหม่ ${newReq.requestNo} (${newReq.taxpayerName})`);
+      saveState();
+      closeModal('newRequestModal');
+      refreshAllViews();
+      openDetailModal(newReq.id);
+      showToast(`บันทึกคำร้อง ${newReq.requestNo} สำเร็จ!`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // Analytics & Monthly Reports Tab (แท็บ "รายงานประจำเดือน")
+    // -----------------------------------------------------------------------
+    function getFilteredReportRequests() {
+      const from = document.getElementById('reportMonthFrom')?.value || 'ALL';
+      const to = document.getElementById('reportMonthTo')?.value || from;
+      if (from === 'ALL') return appState.requests || [];
+      return (appState.requests || []).filter(r => {
+        const ym = (r.submittedDate || '').slice(0, 7);
+        return ym >= from && ym <= to;
+      });
+    }
+
+    function populateReportMonthOptions() {
+      const fromSel = document.getElementById('reportMonthFrom');
+      const toSel = document.getElementById('reportMonthTo');
+      if (!fromSel || !toSel) return;
+      const curFrom = fromSel.value || 'ALL';
+      const monthsSet = new Set((appState.requests || []).map(r => (r.submittedDate || '').slice(0, 7)).filter(Boolean));
+      const months = Array.from(monthsSet).sort();
+      const formatYm = ym => {
+        const [y, m] = ym.split('-');
+        return `${THAI_MONTHS_FULL[parseInt(m, 10) - 1]} ${parseInt(y, 10) + 543}`;
+      };
+      fromSel.innerHTML = `<option value="ALL">เรียกดูทั้งหมด (สะสมทั้งหมด)</option>` + months.map(ym => `<option value="${ym}">${formatYm(ym)}</option>`).join('');
+      toSel.innerHTML = months.map(ym => `<option value="${ym}">${formatYm(ym)}</option>`).join('');
+      if (months.includes(curFrom)) {
+        fromSel.value = curFrom;
+        document.getElementById('reportMonthToWrap')?.classList.remove('hidden');
+      } else {
+        fromSel.value = 'ALL';
+        document.getElementById('reportMonthToWrap')?.classList.add('hidden');
+      }
+    }
+
+    function onReportMonthRangeChange(which) {
+      const fromSel = document.getElementById('reportMonthFrom');
+      const toSel = document.getElementById('reportMonthTo');
+      const wrap = document.getElementById('reportMonthToWrap');
+      if (!fromSel || !toSel) return;
+      if (fromSel.value === 'ALL') {
+        wrap?.classList.add('hidden');
+      } else {
+        wrap?.classList.remove('hidden');
+        if (!toSel.value || toSel.value < fromSel.value) toSel.value = fromSel.value;
+      }
+      renderAnalyticsTab(false);
+    }
+
+    function resetReportRangeToAll() {
+      const fromSel = document.getElementById('reportMonthFrom');
+      if (fromSel) fromSel.value = 'ALL';
+      document.getElementById('reportMonthToWrap')?.classList.add('hidden');
+      renderAnalyticsTab(false);
+    }
+
+    function renderAnalyticsTab(refreshMonths = true) {
+      if (refreshMonths) populateReportMonthOptions();
+      const reqs = getFilteredReportRequests();
+      const from = document.getElementById('reportMonthFrom')?.value || 'ALL';
+      const subtitle = document.getElementById('monthlyReportPeriodSubtitle');
+      if (subtitle) {
+        subtitle.textContent = from === 'ALL' ? `รอบรายงาน: เรียกดูทั้งหมด (${reqs.length} รายการ)` : `รอบรายงานที่เลือก (${reqs.length} รายการ)`;
+      }
+
+      const formTypes = ['ภ.พ.01', 'ภ.พ.08', 'ภ.พ.09', 'อื่นๆ'];
+      const formNames = {
+        'ภ.พ.01': 'จดทะเบียนภาษีมูลค่าเพิ่ม',
+        'ภ.พ.08': 'โอน / ควบรวมกิจการ',
+        'ภ.พ.09': 'เปลี่ยนแปลงทะเบียน',
+        'อื่นๆ': 'ใบแทน / คัดสำเนา / อื่นๆ'
+      };
+      let tot = { received: 0, pending: 0, prov: 0, paused: 0, done: 0, onTime: 0, late: 0 };
+      const bodyHtml = formTypes.map(ft => {
+        const list = reqs.filter(r => r.formType === ft);
+        let pending = 0, prov = 0, paused = 0, done = 0, onTime = 0, late = 0;
+        list.forEach(r => {
+          const b = getNormalizedReportBucket(r);
+          if (b === 'PENDING_DISPATCH') pending++;
+          else if (b === 'AT_PROVINCE') prov++;
+          else if (b === 'PAUSED') paused++;
+          else if (b === 'APPROVED_DONE') done++;
+          const sla = evaluateRequestSLA(r);
+          if (sla.slaLevel === 'ON_TIME_DONE') onTime++;
+          if (sla.slaLevel === 'OVERDUE_DONE' || sla.slaLevel === 'OVERDUE') late++;
+        });
+        const evalTotal = onTime + late;
+        const pct = evalTotal ? Math.round((onTime / evalTotal) * 100) + '%' : '-';
+        tot.received += list.length; tot.pending += pending; tot.prov += prov; tot.paused += paused; tot.done += done; tot.onTime += onTime; tot.late += late;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545]">${ft}</td>
+            <td class="py-2 px-2.5 text-slate-600">${formNames[ft]}</td>
+            <td class="py-2 px-2.5 text-center font-semibold">${list.length}</td>
+            <td class="py-2 px-2.5 text-center text-sky-700">${pending}</td>
+            <td class="py-2 px-2.5 text-center text-indigo-700">${prov}</td>
+            <td class="py-2 px-2.5 text-center text-amber-700">${paused}</td>
+            <td class="py-2 px-2.5 text-center text-emerald-700 font-semibold">${done}</td>
+            <td class="py-2 px-2.5 text-center text-emerald-700">${onTime}</td>
+            <td class="py-2 px-2.5 text-center text-rose-700">${late}</td>
+            <td class="py-2 px-2.5 text-right font-semibold">${pct}</td>
+          </tr>`;
+      }).join('');
+
+      const tb = document.getElementById('monthlyFormBreakdownBody');
+      if (tb) tb.innerHTML = bodyHtml;
+      const tf = document.getElementById('monthlyFormBreakdownFoot');
+      const totEval = tot.onTime + tot.late;
+      if (tf) {
+        tf.innerHTML = `
+          <tr>
+            <td colspan="2" class="py-2 px-2.5">รวมทั้งสิ้น</td>
+            <td class="py-2 px-2.5 text-center">${tot.received}</td>
+            <td class="py-2 px-2.5 text-center">${tot.pending}</td>
+            <td class="py-2 px-2.5 text-center">${tot.prov}</td>
+            <td class="py-2 px-2.5 text-center">${tot.paused}</td>
+            <td class="py-2 px-2.5 text-center">${tot.done}</td>
+            <td class="py-2 px-2.5 text-center">${tot.onTime}</td>
+            <td class="py-2 px-2.5 text-center">${tot.late}</td>
+            <td class="py-2 px-2.5 text-right">${totEval ? Math.round((tot.onTime / totEval) * 100) + '%' : '-'}</td>
+          </tr>`;
+      }
+
+      renderMonthlyDetailList();
+      renderBottleneckAndGeccStats(reqs);
+      renderDetailedStageDurationTable();
+    }
+
+    function renderMonthlyDetailList() {
+      const tbody = document.getElementById('monthlyDetailTableBody');
+      if (!tbody) return;
+      const fType = document.getElementById('reportFormTypeDetailFilter')?.value || 'ALL';
+      const reqs = getFilteredReportRequests().filter(r => fType === 'ALL' || r.formType === fType);
+      const cnt = document.getElementById('monthlyDetailCountLabel');
+      if (cnt) cnt.textContent = String(reqs.length);
+      if (!reqs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่มีรายการคำร้องในรอบรายงานนี้</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = reqs.map(r => {
+        const meta = STATUS_META[r.status] || { label: r.status, badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' };
+        const sla = evaluateRequestSLA(r);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545]">${r.requestNo}</td>
+            <td class="py-2 px-2.5">${formatThaiDate(r.submittedDate)}</td>
+            <td class="py-2 px-2.5">${r.formType} • ${escapeHtml(r.formPurpose || '-')}</td>
+            <td class="py-2 px-2.5">${escapeHtml(r.taxpayerName)}</td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] ${meta.badgeClass}">${meta.label}</span></td>
+            <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] ${sla.slaBadgeClass}">${sla.slaLabel}</span></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderBottleneckAndGeccStats(reqs) {
+      const bBox = document.getElementById('bottleneckStatsContainer');
+      if (bBox) {
+        const bDays = [], pDays = [];
+        reqs.forEach(r => {
+          if (r.submittedDate && r.sentToProvinceDate) bDays.push(countBusinessDaysBetween(r.submittedDate, r.sentToProvinceDate));
+          if (r.sentToProvinceDate && (r.provinceApprovedDate || r.pickupDate)) pDays.push(countBusinessDaysBetween(r.sentToProvinceDate, r.provinceApprovedDate || r.pickupDate));
+        });
+        const avg = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '-';
+        bBox.innerHTML = `
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex justify-between items-center">
+            <span class="font-heading font-semibold text-sky-900">1. สาขาบัวใหญ่ (รับเรื่อง → นำส่ง)</span>
+            <span class="font-heading font-bold text-sky-800">เฉลี่ย ${avg(bDays)} วันทำการ</span>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex justify-between items-center">
+            <span class="font-heading font-semibold text-indigo-900">2. สท.นครราชสีมา 1 (พิจารณา → อนุมัติ)</span>
+            <span class="font-heading font-bold text-indigo-800">เฉลี่ย ${avg(pDays)} วันทำการ</span>
+          </div>`;
+      }
+
+      const gBox = document.getElementById('geccStatsContainer');
+      if (gBox) {
+        const rated = reqs.filter(r => Number(r.satisfactionRating) > 0);
+        const avgScore = rated.length ? (rated.reduce((s, r) => s + Number(r.satisfactionRating), 0) / rated.length).toFixed(2) : '-';
+        const sub = document.getElementById('geccPeriodSubtitle');
+        if (sub) sub.textContent = `จำนวนผู้ประเมิน ${rated.length} ราย`;
+        gBox.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div class="text-xs text-amber-800 font-heading">คะแนนความพึงพอใจเฉลี่ย</div>
+            <div class="text-3xl font-heading font-bold text-amber-600 mt-1">${avgScore} <span class="text-sm text-amber-800">/ 5.00</span></div>
+          </div>`;
+      }
+    }
+
+    function renderDetailedStageDurationTable() {
+      const tbody = document.getElementById('stageDurationTableBody');
+      if (!tbody) return;
+      const ft = document.getElementById('stageReportFormFilter')?.value || 'ALL';
+      const reqs = getFilteredReportRequests().filter(r => ft === 'ALL' || r.formType === ft);
+      if (!reqs.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400">ไม่มีรายการคำร้อง</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = reqs.map((r, i) => {
+        const d1 = r.sentToProvinceDate ? countBusinessDaysBetween(r.submittedDate, r.sentToProvinceDate) : '-';
+        const d2 = (r.sentToProvinceDate && (r.provinceApprovedDate || r.pickupDate)) ? countBusinessDaysBetween(r.sentToProvinceDate, r.provinceApprovedDate || r.pickupDate) : '-';
+        const d3 = r.pausedBusinessDays || 0;
+        const d4 = (r.provinceApprovedDate && r.pickupDate) ? countBusinessDaysBetween(r.provinceApprovedDate, r.pickupDate) : '-';
+        const sla = evaluateRequestSLA(r);
+        const meta = STATUS_META[r.status] || { label: r.status };
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2 text-center">${i + 1}</td>
+            <td class="py-2 px-2.5 font-heading font-bold text-[#0B2545]">${r.requestNo}</td>
+            <td class="py-2 px-2">${r.formType}</td>
+            <td class="py-2 px-2.5">${escapeHtml(r.taxpayerName)}</td>
+            <td class="py-2 px-2 text-center">${formatThaiDate(r.submittedDate)}</td>
+            <td class="py-2 px-2 text-center bg-sky-50/50">${d1}</td>
+            <td class="py-2 px-2 text-center bg-indigo-50/50">${d2}</td>
+            <td class="py-2 px-2 text-center bg-amber-50/50">${d3}</td>
+            <td class="py-2 px-2 text-center bg-emerald-50/50">${d4}</td>
+            <td class="py-2 px-2 text-center font-semibold">${sla.slaDays} วัน</td>
+            <td class="py-2 px-2.5 text-[10px]">${meta.label}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportCsvReport() {
+      const reqs = getFilteredReportRequests();
+      const rows = [['เลขคำร้อง', 'วันที่รับ', 'ประเภทแบบ', 'วัตถุประสงค์', 'ผู้ประกอบการ', 'สถานะ', 'วันปิดงาน']];
+      reqs.forEach(r => rows.push([r.requestNo, r.submittedDate, r.formType, r.formPurpose || '', r.taxpayerName, getStatusShortLabel(r.status), r.pickupDate || '']));
+      const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `รายงานคำร้อง_${getActiveTodayIso()}.csv`;
+      a.click();
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+    }
+
+    function printMonthlyReportA4() {
+      const reqs = getFilteredReportRequests();
+      const sheet = document.getElementById('a4PaperSheet');
+      if (!sheet) return;
+      sheet.innerHTML = `
+        <div class="text-center mb-4 border-b-2 border-black pb-3">
+          <div class="font-heading font-bold text-lg">รายงานสรุปผลการปฏิบัติงาน Tracking System PP</div>
+          <div class="text-sm">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • ข้อมูล ณ วันที่ ${formatThaiDate(getActiveTodayIso(), true)}</div>
+        </div>
+        <table class="w-full border-collapse border border-black text-xs">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-black p-1.5">ที่</th>
+              <th class="border border-black p-1.5">เลขคำร้อง</th>
+              <th class="border border-black p-1.5">แบบ</th>
+              <th class="border border-black p-1.5">ผู้ประกอบการ</th>
+              <th class="border border-black p-1.5">วันที่รับ</th>
+              <th class="border border-black p-1.5">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${reqs.map((r, i) => `
+              <tr>
+                <td class="border border-black p-1.5 text-center">${i + 1}</td>
+                <td class="border border-black p-1.5">${r.requestNo}</td>
+                <td class="border border-black p-1.5 text-center">${r.formType}</td>
+                <td class="border border-black p-1.5">${escapeHtml(r.taxpayerName)}</td>
+                <td class="border border-black p-1.5 text-center">${formatThaiDate(r.submittedDate)}</td>
+                <td class="border border-black p-1.5">${getStatusShortLabel(r.status)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+      activePdfFilename = `รายงานสรุป_${getActiveTodayIso()}.pdf`;
+      activePdfOrientation = 'portrait';
+      openModal('a4PreviewModal');
+    }
+
+    function printDetailedStageDurationReportA4Landscape() {
+      printMonthlyReportA4();
+      activePdfOrientation = 'landscape';
+    }
+
+    function printGeccReportA4() { printMonthlyReportA4(); }
+    function exportGeccStatsCsv() { exportCsvReport(); }
+    function exportDetailedStageDurationCsv() { exportCsvReport(); }
+    function printA4Receipt() { printMonthlyReportA4(); }
+    function printA4HandoverCertificate() { printMonthlyReportA4(); }
+    function triggerDirectPrint() { window.print(); }
+    function triggerPopupPrint() { window.print(); }
+    function downloadA4Pdf() {
+      const sheet = document.getElementById('a4PaperSheet');
+      if (!sheet || !window.html2pdf) { window.print(); return; }
+      window.html2pdf().set({
+        margin: 8,
+        filename: activePdfFilename,
+        jsPDF: { unit: 'mm', format: 'a4', orientation: activePdfOrientation }
+      }).from(sheet).save();
+    }
+
+    // -----------------------------------------------------------------------
+    // Public Taxpayer Portal (QR & Secret Code)
+    // -----------------------------------------------------------------------
+    function trackFromLanding() {
+      const code = (document.getElementById('landingSecretInput')?.value || '').trim().toUpperCase();
+      if (!code) { showToast('กรุณากรอกรหัสสำหรับติดตามผล', 'error'); return; }
+      const req = (appState.requests || []).find(r => (r.secretCode || '').toUpperCase() === code || (r.requestNo || '').toUpperCase() === code);
+      openPublicPortalModal(req ? req.id : null, code);
+    }
+
+    function openPublicPortalModal(reqId = null, searchedCode = '') {
+      const body = document.getElementById('publicPortalBody');
+      const input = document.getElementById('publicSecretCodeInput');
+      const req = reqId ? (appState.requests || []).find(r => r.id === reqId) : (appState.requests || [])[0];
+      if (input) input.value = req ? req.secretCode : searchedCode;
+      if (body) {
+        if (!req) {
+          body.innerHTML = `<div class="p-6 text-center text-slate-500">ไม่พบข้อมูลคำร้องสำหรับรหัส "${escapeHtml(searchedCode)}"</div>`;
+        } else {
+          const meta = STATUS_META[req.status] || { label: req.status, badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' };
+          const sla = evaluateRequestSLA(req);
+          body.innerHTML = `
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-heading font-bold text-sm text-[#0B2545]">${req.requestNo}</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-900">${req.secretCode}</span>
+              </div>
+              <div class="text-slate-700 font-semibold">${escapeHtml(req.taxpayerName)}</div>
+              <div class="text-[11px] text-slate-500">${req.formType} • ${escapeHtml(req.formPurpose || '')}</div>
+              <div class="pt-1"><span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-heading ${meta.badgeClass}">${meta.label}</span></div>
+              <div class="text-[11px] text-slate-600">กำหนดแล้วเสร็จ (SLA): <strong>${formatThaiDate(sla.effectiveDueDate)}</strong></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+              <div class="font-heading font-bold text-[#0B2545]">ความคืบหน้า</div>
+              ${(req.logs || []).filter(l => l.visibility !== 'INTERNAL').slice().reverse().map(l => `
+                <div class="border-l-2 border-amber-400 pl-2.5 py-0.5">
+                  <div class="text-[10px] text-slate-400">${escapeHtml(l.time)}</div>
+                  <div class="text-xs text-slate-700">${escapeHtml(l.text)}</div>
+                </div>`).join('')}
+            </div>`;
+        }
+      }
+      openModal('publicPortalModal');
+    }
+
+    function lookupPublicBySecretCode() {
+      const code = (document.getElementById('publicSecretCodeInput')?.value || '').trim().toUpperCase();
+      const req = (appState.requests || []).find(r => (r.secretCode || '').toUpperCase() === code || (r.requestNo || '').toUpperCase() === code);
+      openPublicPortalModal(req ? req.id : null, code);
+    }
+
+    // -----------------------------------------------------------------------
+    // Email & LINE OA Tabs
+    // -----------------------------------------------------------------------
+    function renderEmailTab() {
+      const sel = document.getElementById('composeEmailRequestSelect');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = (appState.requests || []).map(r => `<option value="${r.id}">${r.requestNo} — ${escapeHtml(r.taxpayerName)}</option>`).join('');
+        if (prev && (appState.requests || []).some(r => r.id === prev)) sel.value = prev;
+      }
+      const es = appState.emailSettings || {};
+      const senderEl = document.getElementById('cfgEmailSenderAddress');
+      if (senderEl) senderEl.value = es.senderEmail || 'pbsoft.kpi@gmail.com';
+      const senderPrev = document.getElementById('emailSenderAddressPreview');
+      if (senderPrev) senderPrev.textContent = es.senderEmail || 'pbsoft.kpi@gmail.com';
+      const webhookEl = document.getElementById('cfgEmailWebhookUrl');
+      if (webhookEl) webhookEl.value = es.webhookUrl || EMBEDDED_EMAIL_WEBHOOK_URL || '';
+
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val !== false; };
+      setChk('cfgSendOnCreate', es.sendOnCreate);
+      setChk('cfgSendOnDispatch', es.sendOnDispatch);
+      setChk('cfgSendOnMissingDoc', es.sendOnMissingDoc);
+      setChk('cfgSendOnApproved', es.sendOnApproved);
+
+      const isAdmin = currentUser && currentUser.role === 'Admin';
+      document.getElementById('emailSettingsLockedNotice')?.classList.toggle('hidden', isAdmin);
+      const saveBtn = document.getElementById('btnSaveEmailSettings');
+      if (saveBtn) saveBtn.disabled = !isAdmin;
+
+      onComposeEmailRequestOrTemplateChange();
+
+      const tbody = document.getElementById('emailOutboxTableBody');
+      if (tbody) {
+        tbody.innerHTML = (appState.emailOutbox || []).map((e, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">${escapeHtml(e.time)}</td>
+            <td class="py-2 px-3">${escapeHtml(e.to || e.recipientLabel || '-')}</td>
+            <td class="py-2 px-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(e.subject || '-')}</div>
+              <div class="text-[10px] text-emerald-700">${escapeHtml(e.deliveryMode || 'ส่งแล้ว')}</div>
+            </td>
+            <td class="py-2 px-3 text-right">
+              <button type="button" onclick="openEmailPreviewModal(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-[11px]">ดู</button>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="4" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการส่งอีเมล</td></tr>`;
+      }
+    }
+
+    function onComposeEmailRequestOrTemplateChange() {
+      const reqId = document.getElementById('composeEmailRequestSelect')?.value;
+      const tplKey = document.getElementById('composeEmailTemplateType')?.value || 'CREATE';
+      const req = (appState.requests || []).find(r => r.id === reqId);
+      const tpl = (appState.emailSettings?.templates || {})[tplKey] || { subject: '', body: '' };
+      if (!req) return;
+      const sla = evaluateRequestSLA(req);
+      const replaceVars = str => String(str || '')
+        .replace(/\{taxpayerName\}/g, req.taxpayerName || '')
+        .replace(/\{requestNo\}/g, req.requestNo || '')
+        .replace(/\{formType\}/g, req.formType || '')
+        .replace(/\{secretCode\}/g, req.secretCode || '')
+        .replace(/\{dueDate\}/g, formatThaiDate(sla.effectiveDueDate));
+      const toEl = document.getElementById('composeEmailTo');
+      const subEl = document.getElementById('composeEmailSubject');
+      const bodyEl = document.getElementById('composeEmailBody');
+      if (toEl) toEl.value = req.email || '';
+      if (subEl) subEl.value = replaceVars(tpl.subject);
+      if (bodyEl) bodyEl.value = replaceVars(tpl.body);
+    }
+
+    function saveEmailSettings() {
+      if (!currentUser || currentUser.role !== 'Admin') {
+        showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่าอีเมลได้', 'error');
+        return;
+      }
+      appState.emailSettings = Object.assign({}, appState.emailSettings, {
+        senderEmail: document.getElementById('cfgEmailSenderAddress')?.value.trim() || 'pbsoft.kpi@gmail.com',
+        webhookUrl: document.getElementById('cfgEmailWebhookUrl')?.value.trim() || '',
+        sendOnCreate: Boolean(document.getElementById('cfgSendOnCreate')?.checked),
+        sendOnDispatch: Boolean(document.getElementById('cfgSendOnDispatch')?.checked),
+        sendOnMissingDoc: Boolean(document.getElementById('cfgSendOnMissingDoc')?.checked),
+        sendOnApproved: Boolean(document.getElementById('cfgSendOnApproved')?.checked)
+      });
+      recordSystemLog('USER_MGMT', 'บันทึกการตั้งค่าอีเมลอัตโนมัติ');
+      saveState();
+      renderEmailTab();
+      showToast('บันทึกการตั้งค่าอีเมลเรียบร้อยแล้ว', 'success');
+    }
+
+    function saveCurrentAsEmailTemplate() {
+      const tplKey = document.getElementById('composeEmailTemplateType')?.value || 'CREATE';
+      appState.emailSettings.templates = appState.emailSettings.templates || {};
+      appState.emailSettings.templates[tplKey] = {
+        subject: document.getElementById('composeEmailSubject')?.value || '',
+        body: document.getElementById('composeEmailBody')?.value || ''
+      };
+      saveState();
+      showToast('บันทึกแม่แบบอีเมลมาตรฐานเรียบร้อยแล้ว', 'success');
+    }
+
+    async function sendComposedEmailNow() {
+      const to = (document.getElementById('composeEmailTo')?.value || '').trim();
+      const subject = (document.getElementById('composeEmailSubject')?.value || '').trim();
+      const bodyText = (document.getElementById('composeEmailBody')?.value || '').trim();
+      if (!to || !subject) {
+        showToast('กรุณากรอกอีเมลผู้รับและหัวข้ออีเมล', 'error');
+        return;
+      }
+      const bodyHtml = bodyText.replace(/\n/g, '<br/>');
+      const webhookUrl = appState.emailSettings?.webhookUrl || EMBEDDED_EMAIL_WEBHOOK_URL;
+      let deliveryMode = 'บันทึกใน Outbox';
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({
+              to,
+              subject,
+              bodyHtml,
+              senderName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+              senderEmail: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com'
+            })
+          });
+          deliveryMode = 'ส่งผ่าน Gmail API แล้ว';
+        } catch (e) {
+          deliveryMode = 'บันทึกใน Outbox (เชื่อมต่อไม่ได้)';
+        }
+      }
+      appState.emailOutbox = appState.emailOutbox || [];
+      appState.emailOutbox.unshift({
+        id: 'EM-' + Date.now(),
+        time: getCurrentThaiTimestamp(),
+        from: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com',
+        to,
+        recipientLabel: to,
+        subject,
+        bodyHtml,
+        deliveryMode
+      });
+      saveState();
+      updateEmailOutboxBadge();
+      renderEmailTab();
+      showToast(`ดำเนินการส่งอีเมลไปยัง ${to} เรียบร้อยแล้ว`, 'success');
+    }
+
+    function openEmailPreviewModal(idx) {
+      const e = (appState.emailOutbox || [])[idx];
+      if (!e) return;
+      document.getElementById('epFrom').textContent = e.from || 'pbsoft.kpi@gmail.com';
+      document.getElementById('epTo').textContent = e.to || '-';
+      document.getElementById('epSubject').textContent = e.subject || '-';
+      document.getElementById('epTime').textContent = e.time || '-';
+      document.getElementById('epBody').innerHTML = e.bodyHtml || '-';
+      openModal('emailPreviewModal');
+    }
+
+    function printComposedEmailPreview() {
+      const sub = document.getElementById('composeEmailSubject')?.value || '-';
+      const body = (document.getElementById('composeEmailBody')?.value || '').replace(/\n/g, '<br/>');
+      const sheet = document.getElementById('a4PaperSheet');
+      if (!sheet) return;
+      sheet.innerHTML = `<div class="p-4 border border-slate-300 rounded-lg space-y-3"><div class="font-heading font-bold text-base border-b pb-2">${escapeHtml(sub)}</div><div class="text-sm leading-relaxed">${body}</div></div>`;
+      openModal('a4PreviewModal');
+    }
+
+    function printSingleOutboxEmail() {
+      const sheet = document.getElementById('a4PaperSheet');
+      if (!sheet) return;
+      sheet.innerHTML = `<div class="p-4 border border-slate-300 rounded-lg space-y-2"><div><strong>หัวข้อ:</strong> ${escapeHtml(document.getElementById('epSubject')?.textContent || '')}</div><hr/><div class="text-sm leading-relaxed">${document.getElementById('epBody')?.innerHTML || ''}</div></div>`;
+      closeModal('emailPreviewModal');
+      openModal('a4PreviewModal');
+    }
+
+    function openEmailComposerForActiveRequest() {
+      closeModal('detailModal');
+      switchTab('emails');
+      if (activeDetailRequestId) {
+        const sel = document.getElementById('composeEmailRequestSelect');
+        if (sel) sel.value = activeDetailRequestId;
+        onComposeEmailRequestOrTemplateChange();
+      }
+    }
+
+    function renderLineTab() {
+      const ls = appState.lineSettings || {};
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val !== false; };
+      setVal('cfgLineOaName', ls.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่');
+      setVal('cfgLineOaId', ls.oaId || '@rd-buayai');
+      setVal('cfgLineAddFriendUrl', ls.addFriendUrl || 'https://line.me/R/ti/p/@rd-buayai');
+      setVal('cfgLineWebhookUrl', ls.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL || '');
+      setChk('cfgLineOnCreate', ls.sendOnCreate);
+      setChk('cfgLineOnStatusChange', ls.sendOnStatusChange);
+      setChk('cfgLineOnMissingDoc', ls.sendOnMissingDoc);
+      setChk('cfgLineOnApproved', ls.sendOnApproved);
+
+      const nPrev = document.getElementById('lineOaDisplayNamePreview');
+      if (nPrev) nPrev.textContent = ls.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+      const idPrev = document.getElementById('lineOaBasicIdPreview');
+      if (idPrev) idPrev.textContent = ls.oaId || '@rd-buayai';
+
+      const badge = document.getElementById('lineAutoDispatchBadge');
+      if (badge) {
+        if (ls.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL) {
+          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold';
+          badge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>เชื่อมต่อ Web App URL แล้ว';
+        }
+      }
+
+      const isAdmin = currentUser && currentUser.role === 'Admin';
+      document.getElementById('lineSettingsLockedNotice')?.classList.toggle('hidden', isAdmin);
+      const saveBtn = document.getElementById('btnSaveLineSettings');
+      if (saveBtn) saveBtn.disabled = !isAdmin;
+
+      const tbody = document.getElementById('lineOutboxTableBody');
+      if (tbody) {
+        tbody.innerHTML = (appState.lineOutbox || []).map((l, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">${escapeHtml(l.time)}</td>
+            <td class="py-2 px-3">${escapeHtml(l.recipientLabel || '-')} <div class="text-[10px] font-mono text-slate-400">${escapeHtml(l.toLineId || '')}</div></td>
+            <td class="py-2 px-3">${escapeHtml(l.statusTitle || '-')}</td>
+            <td class="py-2 px-3 text-right">
+              <button type="button" onclick="openLinePreviewModal(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-heading text-[11px]">ดูแชท</button>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="4" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการส่ง LINE OA</td></tr>`;
+      }
+    }
+
+    function openLinePreviewModal(idx) {
+      const l = (appState.lineOutbox || [])[idx];
+      if (!l) return;
+      document.getElementById('lpSenderName').textContent = appState.lineSettings?.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+      document.getElementById('lpSenderId').textContent = `${appState.lineSettings?.oaId || '@rd-buayai'} • LINE Official Account`;
+      document.getElementById('lpTime').textContent = l.time || '-';
+      document.getElementById('lpRequestNo').textContent = l.requestNo || '-';
+      document.getElementById('lpStatusTitle').textContent = l.statusTitle || '-';
+      document.getElementById('lpTaxpayerName').textContent = l.recipientLabel || '-';
+      document.getElementById('lpMessageBody').textContent = l.messageText || '-';
+      document.getElementById('lpSecretCode').textContent = l.secretCode || '-';
+      document.getElementById('lpDueDate').textContent = l.dueDateText || '-';
+      document.getElementById('lpRecipientLine').textContent = l.toLineId || '-';
+      const portalBtn = document.getElementById('lpOpenPortalBtn');
+      if (portalBtn) {
+        portalBtn.onclick = () => {
+          closeModal('linePreviewModal');
+          const code = (l.secretCode || l.requestNo || '').toUpperCase();
+          const matched = (appState.requests || []).find(r =>
+            (r.secretCode || '').toUpperCase() === code || (r.requestNo || '').toUpperCase() === code
+          );
+          openPublicPortalModal(matched ? matched.id : null, code);
+        };
+      }
+      openModal('linePreviewModal');
+    }
+
+    function saveLineSettings() {
+      if (!currentUser || currentUser.role !== 'Admin') {
+        showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่า LINE OA ได้', 'error');
+        return;
+      }
+      appState.lineSettings = Object.assign({}, appState.lineSettings, {
+        oaName: document.getElementById('cfgLineOaName')?.value.trim() || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+        oaId: document.getElementById('cfgLineOaId')?.value.trim() || '@rd-buayai',
+        addFriendUrl: document.getElementById('cfgLineAddFriendUrl')?.value.trim() || '',
+        webhookUrl: document.getElementById('cfgLineWebhookUrl')?.value.trim() || '',
+        sendOnCreate: Boolean(document.getElementById('cfgLineOnCreate')?.checked),
+        sendOnStatusChange: Boolean(document.getElementById('cfgLineOnStatusChange')?.checked),
+        sendOnMissingDoc: Boolean(document.getElementById('cfgLineOnMissingDoc')?.checked),
+        sendOnApproved: Boolean(document.getElementById('cfgLineOnApproved')?.checked)
+      });
+      recordSystemLog('USER_MGMT', 'บันทึกการตั้งค่า LINE OA');
+      saveState();
+      renderLineTab();
+      showToast('บันทึกการตั้งค่า LINE OA เรียบร้อยแล้ว', 'success');
+    }
+
+    function copyLineAppsScript() {
+      navigator.clipboard?.writeText(EMBEDDED_LINE_WEBHOOK_URL).catch(() => {});
+      showToast('คัดลอกลิงก์ Google Apps Script Web App URL แล้ว (เปิดไฟล์ Code.gs เพื่อคัดลอกโค้ดเต็ม)', 'info');
+    }
+
+    async function testSendLineOa() {
+      const url = appState.lineSettings?.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL;
+      if (!url) { showToast('กรุณากรอก LINE Webhook URL ก่อน', 'error'); return; }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: 'pushLine', to: '', requestNo: 'TEST', statusTitle: 'ทดสอบการเชื่อมต่อ' })
+        });
+        showToast('ส่งคำสั่งทดสอบไปยัง Google Apps Script Webhook แล้ว', 'success');
+      } catch (e) {
+        showToast('ไม่สามารถเชื่อมต่อไปยัง Webhook URL ได้', 'error');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Admin Tab (Users, Logo, Drive, Supabase, SLA, Holidays, Checklist, Backup, Reset, Logs)
+    // -----------------------------------------------------------------------
+    let pendingRestorePayload = null;
+
+    function renderAdminTab() {
+      const uBody = document.getElementById('adminUsersTableBody');
+      if (uBody) {
+        uBody.innerHTML = (appState.users || []).map(u => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-mono">${escapeHtml(u.code)}</td>
+            <td class="py-2 px-3 font-semibold">${escapeHtml(u.fullName)}</td>
+            <td class="py-2 px-3">${escapeHtml(u.position || '-')}</td>
+            <td class="py-2 px-3 font-mono">${escapeHtml(u.username)}</td>
+            <td class="py-2 px-3">${escapeHtml(u.role)}</td>
+            <td class="py-2 px-3">${u.isActive !== false ? '<span class="text-emerald-700 font-semibold">ใช้งานปกติ</span>' : '<span class="text-rose-600 font-semibold">ระงับสิทธิ์</span>'}</td>
+            <td class="py-2 px-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="openEditUserModal('${u.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-heading">แก้ไข</button>
+              <button type="button" onclick="toggleUserActive('${u.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-heading">${u.isActive !== false ? 'ระงับ' : 'เปิดใช้'}</button>
+            </td>
+          </tr>`).join('');
+      }
+
+      const sbUrl = document.getElementById('cfgSupabaseUrl');
+      const sbKey = document.getElementById('cfgSupabaseKey');
+      if (sbUrl) sbUrl.value = appState.supabaseConfig?.url || EMBEDDED_SUPABASE_URL || '';
+      if (sbKey) sbKey.value = appState.supabaseConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY || '';
+
+      const gFolder = document.getElementById('cfgGdriveFolderId');
+      const gScript = document.getElementById('cfgGdriveScriptUrl');
+      if (gFolder) gFolder.value = appState.googleDriveLogo?.folderId || '';
+      if (gScript) gScript.value = appState.googleDriveLogo?.appsScriptUrl || '';
+
+      renderSlaConfigTable();
+      renderHolidayList();
+      onSettingsChecklistFormChange();
+      renderAdminGeccRatingsTable();
+      renderAdminLogsTable();
+      applyDemoLoginVisibility();
+      applySavedLogoAcrossSystem();
+    }
+
+    function handleCreateUser(e) {
+      e.preventDefault();
+      const code = document.getElementById('newUserCode').value.trim();
+      const fullName = document.getElementById('newUserFullName').value.trim();
+      const position = document.getElementById('newUserPosition').value.trim();
+      const username = document.getElementById('newUserUsername').value.trim();
+      const password = document.getElementById('newUserPassword').value.trim();
+      const role = document.getElementById('newUserRole').value;
+      if ((appState.users || []).some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Username นี้มีอยู่ในระบบแล้ว', 'error');
+        return;
+      }
+      appState.users.push({ id: 'U' + Date.now(), code, fullName, position, username, password, role, isActive: true });
+      recordSystemLog('USER_MGMT', `เพิ่มบัญชีผู้ใช้ใหม่ ${fullName} (${username})`);
+      saveState();
+      e.target.reset();
+      document.getElementById('newUserPassword').value = '123456';
+      renderAdminTab();
+      showToast('เพิ่มบัญชีผู้ใช้งานเรียบร้อยแล้ว', 'success');
+    }
+
+    function openEditUserModal(userId) {
+      const u = (appState.users || []).find(x => x.id === userId);
+      if (!u) return;
+      document.getElementById('euUserId').value = u.id;
+      document.getElementById('euCode').value = u.code || '';
+      document.getElementById('euRole').value = u.role || 'Officer';
+      document.getElementById('euFullName').value = u.fullName || '';
+      document.getElementById('euPosition').value = u.position || '';
+      document.getElementById('euNewPassword').value = '';
+      openModal('editUserModal');
+    }
+
+    function handleSaveEditedUser(e) {
+      e.preventDefault();
+      const id = document.getElementById('euUserId').value;
+      const u = (appState.users || []).find(x => x.id === id);
+      if (!u) return;
+      u.code = document.getElementById('euCode').value.trim();
+      u.role = document.getElementById('euRole').value;
+      u.fullName = document.getElementById('euFullName').value.trim();
+      u.position = document.getElementById('euPosition').value.trim();
+      const np = document.getElementById('euNewPassword').value.trim();
+      if (np) u.password = np;
+      recordSystemLog('USER_MGMT', `แก้ไขข้อมูลบัญชี ${u.fullName} (${u.username})`);
+      saveState();
+      closeModal('editUserModal');
+      renderAdminTab();
+      showToast('บันทึกการแก้ไขบัญชีผู้ใช้เรียบร้อยแล้ว', 'success');
+    }
+
+    function toggleUserActive(userId) {
+      const u = (appState.users || []).find(x => x.id === userId);
+      if (!u) return;
+      if (currentUser && currentUser.id === u.id) {
+        showToast('ไม่สามารถระงับบัญชีของตนเองที่กำลังใช้งานอยู่ได้', 'error');
+        return;
+      }
+      u.isActive = u.isActive === false ? true : false;
+      recordSystemLog('USER_MGMT', `${u.isActive ? 'เปิดใช้งาน' : 'ระงับสิทธิ์'} บัญชี ${u.username}`);
+      saveState();
+      renderAdminTab();
+      showToast(`${u.isActive ? 'เปิดใช้งาน' : 'ระงับสิทธิ์'} บัญชี ${u.username} แล้ว`, 'info');
+    }
+
+    function renderSlaConfigTable() {
+      const tbody = document.getElementById('slaConfigTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = (appState.slaConfigs || []).map((c, idx) => `
+        <tr>
+          <td class="py-1.5 px-3 font-heading font-bold text-[#0B2545]">${escapeHtml(c.code)}</td>
+          <td class="py-1.5 px-3">${escapeHtml(c.name)}</td>
+          <td class="py-1.5 px-3 text-center"><input type="number" min="1" id="slaDays_${idx}" value="${c.slaDays}" class="w-16 px-2 py-1 rounded border border-slate-300 text-center" /></td>
+          <td class="py-1.5 px-3 text-center"><input type="number" min="0" id="slaWarn_${idx}" value="${c.warningDays}" class="w-16 px-2 py-1 rounded border border-slate-300 text-center" /></td>
+        </tr>`).join('');
+    }
+
+    function saveSlaConfigs() {
+      (appState.slaConfigs || []).forEach((c, idx) => {
+        const d = parseInt(document.getElementById(`slaDays_${idx}`)?.value, 10);
+        const w = parseInt(document.getElementById(`slaWarn_${idx}`)?.value, 10);
+        if (!isNaN(d) && d > 0) c.slaDays = d;
+        if (!isNaN(w) && w >= 0) c.warningDays = w;
+      });
+      recordSystemLog('USER_MGMT', 'อัปเดตกรอบเวลา SLA');
+      saveState();
+      refreshDashboardKpis();
+      showToast('บันทึกกรอบเวลา SLA เรียบร้อยแล้ว', 'success');
+    }
+
+    function renderHolidayList() {
+      const box = document.getElementById('holidayListContainer');
+      if (!box) return;
+      const list = (appState.holidays || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      box.innerHTML = list.map((h, i) => `
+        <div class="flex items-center justify-between px-3 py-1.5">
+          <span><strong>${formatThaiDate(h.date)}</strong> — ${escapeHtml(h.name)}</span>
+          <button type="button" onclick="removeHoliday('${h.date}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`).join('') || `<div class="p-3 text-center text-slate-400">ยังไม่มีวันหยุดราชการ</div>`;
+    }
+
+    function addHoliday() {
+      const d = document.getElementById('newHolidayDate')?.value;
+      const name = document.getElementById('newHolidayName')?.value.trim();
+      if (!d || !name) { showToast('กรุณาระบุวันที่และชื่อวันหยุดราชการ', 'error'); return; }
+      appState.holidays = appState.holidays || [];
+      appState.holidays.push({ date: d, name });
+      document.getElementById('newHolidayDate').value = '';
+      document.getElementById('newHolidayName').value = '';
+      saveState();
+      renderHolidayList();
+      showToast('เพิ่มวันหยุดราชการแล้ว', 'success');
+    }
+
+    function removeHoliday(dateIso) {
+      appState.holidays = (appState.holidays || []).filter(h => h.date !== dateIso);
+      saveState();
+      renderHolidayList();
+    }
+
+    function onSettingsChecklistFormChange() {
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const sel = document.getElementById('cfgChecklistPurpose');
+      if (!sel) return;
+      const list = DEFAULT_FORM_PURPOSES[ft] || ['ทั่วไป'];
+      sel.innerHTML = list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      renderSettingsChecklistEditor();
+    }
+
+    function renderSettingsChecklistEditor() {
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const fp = document.getElementById('cfgChecklistPurpose')?.value || '';
+      const key = `${ft}::${fp}`;
+      const list = (appState.purposeChecklists && appState.purposeChecklists[key]) || DEFAULT_PURPOSE_CHECKLISTS[key] || [];
+      const box = document.getElementById('cfgChecklistItemsList');
+      if (!box) return;
+      box.innerHTML = list.map((it, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <span>${escapeHtml(it)}</span>
+          <button type="button" onclick="removeMasterChecklistItem('${escapeHtml(key)}', ${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`).join('');
+    }
+
+    function addMasterChecklistItem() {
+      const input = document.getElementById('cfgNewChecklistItemInput');
+      const val = input?.value.trim();
+      if (!val) return;
+      const ft = document.getElementById('cfgChecklistFormType')?.value || 'ภ.พ.01';
+      const fp = document.getElementById('cfgChecklistPurpose')?.value || '';
+      const key = `${ft}::${fp}`;
+      appState.purposeChecklists = appState.purposeChecklists || {};
+      if (!appState.purposeChecklists[key]) appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
+      appState.purposeChecklists[key].push(val);
+      input.value = '';
+      saveState();
+      renderSettingsChecklistEditor();
+      showToast('เพิ่มรายการเอกสารมาตรฐานแล้ว', 'success');
+    }
+
+    function removeMasterChecklistItem(key, idx) {
+      appState.purposeChecklists = appState.purposeChecklists || {};
+      if (!appState.purposeChecklists[key]) appState.purposeChecklists[key] = [...(DEFAULT_PURPOSE_CHECKLISTS[key] || [])];
+      appState.purposeChecklists[key].splice(idx, 1);
+      saveState();
+      renderSettingsChecklistEditor();
+    }
+
+    function handleReportLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.reportLogoDataUrl = reader.result;
+        appState.googleDriveLogo.fileName = file.name;
+        saveState();
+        applySavedLogoAcrossSystem();
+        showToast('อัปโหลดและบันทึกโลโก้เรียบร้อยแล้ว', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveGoogleDriveLogoLink() {
+      const raw = (document.getElementById('cfgGdriveLogoLink')?.value || '').trim();
+      if (!raw) { showToast('กรุณาวางลิงก์ Google Drive หรือ File ID', 'error'); return; }
+      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const fileId = match ? match[1] : raw;
+      const directUrl = raw.startsWith('http') && !match ? raw : `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+      appState.googleDriveLogo = Object.assign({}, appState.googleDriveLogo, { fileId, directUrl, fileName: `Google Drive (${fileId})` });
+      appState.reportLogoDataUrl = directUrl;
+      saveState();
+      applySavedLogoAcrossSystem();
+      showToast('บันทึกโลโก้จาก Google Drive แล้ว', 'success');
+    }
+
+    function resetReportLogoToDefault() {
+      appState.reportLogoDataUrl = '';
+      appState.googleDriveLogo.directUrl = '';
+      appState.googleDriveLogo.fileName = 'โลโก้มาตรฐานกรมสรรพากร';
+      saveState();
+      applySavedLogoAcrossSystem();
+      showToast('คืนค่าโลโก้เริ่มต้นเรียบร้อยแล้ว', 'info');
+    }
+
+    function saveGoogleDriveConfig() {
+      appState.googleDriveLogo = Object.assign({}, appState.googleDriveLogo, {
+        folderId: document.getElementById('cfgGdriveFolderId')?.value.trim() || '',
+        appsScriptUrl: document.getElementById('cfgGdriveScriptUrl')?.value.trim() || ''
+      });
+      saveState();
+      showToast('บันทึกค่าเชื่อมต่อ Google Drive แล้ว', 'success');
+    }
+
+    function copyGoogleDriveAppsScript() {
+      showToast('กรุณาคัดลอกโค้ดจากไฟล์ Code.gs ในแถบ Editor ด้านขวา', 'info');
+    }
+
+    function copySupabaseSql() {
+      const sql = `create table if not exists pp_system_store (id text primary key, payload jsonb, updated_at timestamptz default now());`;
+      navigator.clipboard?.writeText(sql).catch(() => {});
+      showToast('คัดลอกคำสั่ง SQL สร้างตารางแล้ว', 'success');
+    }
+
+    function copyEmbeddedSupabaseSnippet() {
+      const txt = `URL: ${appState.supabaseConfig?.url || EMBEDDED_SUPABASE_URL}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      showToast('คัดลอกข้อมูลเชื่อมต่อ Supabase แล้ว', 'success');
+    }
+
+    async function testAndConnectSupabase() {
+      const url = (document.getElementById('cfgSupabaseUrl')?.value || '').trim().replace(/\/+$/, '');
+      const anonKey = (document.getElementById('cfgSupabaseKey')?.value || '').trim();
+      if (!url || !anonKey) { showToast('กรุณากรอก Supabase URL และ Anon Key', 'error'); return; }
+      appState.supabaseConfig = { url, anonKey };
+      supabaseClient = null;
+      await syncToSupabaseBackground(false);
+      saveState();
+      showToast('เชื่อมต่อและบันทึกข้อมูลขึ้น Supabase แล้ว', 'success');
+    }
+
+    async function pullFromSupabaseManual() {
+      await refreshFromSupabaseNow();
+    }
+
+    function downloadDatabaseBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tracking_system_pp_backup_${getActiveTodayIso()}.json`;
+      a.click();
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว', 'success');
+    }
+
+    function backupDatabaseToGoogleDrive() {
+      downloadDatabaseBackupJson();
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเพื่อจัดเก็บบน Google Drive แล้ว', 'info');
+    }
+
+    function handleRestoreBackupFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          pendingRestorePayload = JSON.parse(reader.result);
+          document.getElementById('restoreBackupFileName').textContent = file.name;
+          document.getElementById('restoreBackupSummaryText').textContent = `พบคำร้อง ${(pendingRestorePayload.requests || []).length} รายการ และผู้ใช้ ${(pendingRestorePayload.users || []).length} บัญชี`;
+          document.getElementById('restoreBackupConfirmBox')?.classList.remove('hidden');
+        } catch (err) {
+          showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function cancelRestoreBackup() {
+      pendingRestorePayload = null;
+      document.getElementById('restoreBackupConfirmBox')?.classList.add('hidden');
+    }
+
+    function confirmApplyRestoredBackup() {
+      if (!pendingRestorePayload) return;
+      appState = normalizeAppState(pendingRestorePayload);
+      pendingRestorePayload = null;
+      document.getElementById('restoreBackupConfirmBox')?.classList.add('hidden');
+      saveState();
+      refreshAllViews();
+      showToast('กู้คืนฐานข้อมูลเรียบร้อยแล้ว', 'success');
+    }
+
+    function promptProductionReset() {
+      document.getElementById('resetProductionConfirmBox')?.classList.remove('hidden');
+      document.getElementById('resetProductionAdminPassword').value = '';
+    }
+
+    function cancelProductionReset() {
+      document.getElementById('resetProductionConfirmBox')?.classList.add('hidden');
+    }
+
+    function confirmProductionReset() {
+      const pwd = document.getElementById('resetProductionAdminPassword')?.value || '';
+      if (!currentUser || pwd !== currentUser.password) {
+        showToast('รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง', 'error');
+        return;
+      }
+      appState.requests = [];
+      appState.emailOutbox = [];
+      appState.lineOutbox = [];
+      recordSystemLog('USER_MGMT', 'ล้างข้อมูลตัวอย่างเพื่อเริ่มใช้งานจริง (Production Reset)');
+      saveState();
+      document.getElementById('resetProductionConfirmBox')?.classList.add('hidden');
+      refreshAllViews();
+      showToast('ล้างข้อมูลตัวอย่างเรียบร้อยแล้ว ระบบพร้อมเริ่มใช้งานจริง', 'success');
+    }
+
+    function renderAdminGeccRatingsTable() {
+      const tbody = document.getElementById('adminGeccTableBody');
+      if (!tbody) return;
+      const starFilter = document.getElementById('adminGeccStarFilter')?.value || 'ALL';
+      const list = (appState.requests || []).filter(r => Number(r.satisfactionRating) > 0 && (starFilter === 'ALL' || String(r.satisfactionRating) === starFilter));
+      tbody.innerHTML = list.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 text-center">${i + 1}</td>
+          <td class="py-2 px-3 font-heading font-bold text-[#0B2545]">${r.requestNo}</td>
+          <td class="py-2 px-3">${formatThaiDate(r.submittedDate)}</td>
+          <td class="py-2 px-3">${r.formType} • ${escapeHtml(r.formPurpose || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(r.taxpayerName)}</td>
+          <td class="py-2 px-3 text-center font-bold text-amber-600">${r.satisfactionRating} ⭐</td>
+          <td class="py-2 px-3">${r.satisfactionRating >= 4 ? 'พึงพอใจมาก' : r.satisfactionRating === 3 ? 'ปานกลาง' : 'ควรปรับปรุง'}</td>
+          <td class="py-2 px-3">${escapeHtml(r.satisfactionComment || '-')}</td>
+        </tr>`).join('') || `<tr><td colspan="8" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลการประเมินความพึงพอใจ</td></tr>`;
+    }
+
+    function exportAdminGeccFullCsv() { exportCsvReport(); }
+
+    function renderAdminLogsTable() {
+      const lBody = document.getElementById('adminLogsTableBody');
+      if (!lBody) return;
+      const cat = document.getElementById('adminLogCategoryFilter')?.value || 'ALL';
+      const q = (document.getElementById('adminLogSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = (appState.systemLogs || []).filter(l => {
+        if (cat !== 'ALL' && l.category !== cat) return false;
+        if (q && !`${l.actor} ${l.detail} ${l.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      lBody.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3">${escapeHtml(l.time)}</td>
+          <td class="py-2 px-3">${escapeHtml(l.category)}</td>
+          <td class="py-2 px-3">${escapeHtml(l.actor)}</td>
+          <td class="py-2 px-3">${escapeHtml(l.detail)}</td>
+        </tr>`).join('') || `<tr><td colspan="4" class="py-6 text-center text-slate-400">ยังไม่มีประวัติการใช้งาน</td></tr>`;
+    }
+
+    function exportSystemLogsCsv() {
+      const rows = [['วัน-เวลา', 'หมวดหมู่', 'ผู้ดำเนินการ', 'รายละเอียดเหตุการณ์']];
+      (appState.systemLogs || []).forEach(l => rows.push([l.time, l.category, l.actor, l.detail]));
+      const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `system_logs_${getActiveTodayIso()}.csv`;
+      a.click();
+      showToast('ส่งออกไฟล์ LOG CSV เรียบร้อยแล้ว', 'success');
     }
 
     function handleQrCodeAutoOpenFromUrl() {
