@@ -399,92 +399,87 @@
 
           <div onclick="setQuickFilter('AT_PROVINCE')" class="cursor-pointer p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-indigo-500 transition">
             <div class="flex items-center justify-between text-indigo-700 text-xs font-heading">
-              <span>อยู่ที่สรรพากรพื้นที่นครราชสีมา 1</span>
-              <i class="fa-solid fa-paper-plane text-indigo-600"></i>
+              <span>อยู่สรรพากรพื้นที่นครราชสีมา 1</span>
+              <i class="fa-solid fa-building-columns text-indigo-600"></i>
             </div>
             <div id="kpiAtProvince" class="font-heading text-2xl font-bold text-indigo-700 mt-1">0</div>
-            <div class="text-[11px] text-slate-400">อยู่ระหว่างพิจารณา</div>
+            <div class="text-[11px] text-slate-400">กำลังพิจารณาอนุมัติ</div>
           </div>
 
           <div onclick="setQuickFilter('PAUSED')" class="cursor-pointer p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-amber-500 transition">
             <div class="flex items-center justify-between text-amber-800 text-xs font-heading">
-              <span>รอเอกสารเพิ่ม</span>
+              <span>รอเอกสารเพิ่มเติม</span>
               <i class="fa-solid fa-pause-circle text-amber-600"></i>
             </div>
             <div id="kpiPaused" class="font-heading text-2xl font-bold text-amber-700 mt-1">0</div>
-            <div class="text-[11px] text-slate-400">หยุดนับวันทำการ SLA</div>
+            <div class="text-[11px] text-slate-400">หยุดนับ SLA ชั่วคราว</div>
           </div>
 
-          <div onclick="setQuickFilter('WARN_OVERDUE')" class="cursor-pointer p-4 rounded-2xl bg-red-50/70 border-2 border-red-300 shadow-sm hover:bg-red-50 transition">
-            <div class="flex items-center justify-between text-red-700 text-xs font-heading font-bold">
+          <div onclick="setQuickFilter('WARN_OVERDUE')" class="cursor-pointer p-4 rounded-2xl bg-red-50/70 border border-red-200 shadow-sm hover:border-red-500 transition">
+            <div class="flex items-center justify-between text-red-700 text-xs font-heading font-semibold">
               <span>ใกล้ครบ / เกิน SLA</span>
-              <i class="fa-solid fa-triangle-exclamation text-red-600 animate-pulse"></i>
+              <i class="fa-solid fa-fire-flame-curved text-red-600"></i>
             </div>
             <div id="kpiWarnOverdue" class="font-heading text-2xl font-bold text-red-700 mt-1">0</div>
-            <div class="text-[11px] text-red-600 font-semibold">ต้องติดตามเร่งด่วน</div>
+            <div class="text-[11px] text-red-500">ต้องเร่งติดตามผล</div>
           </div>
 
           <div onclick="setQuickFilter('APPROVED_READY')" class="cursor-pointer p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-emerald-500 transition">
             <div class="flex items-center justify-between text-emerald-700 text-xs font-heading">
-              <span>อนุมัติ / ปิดงาน</span>
+              <span>อนุมัติ / ปิดงานแล้ว</span>
               <i class="fa-solid fa-circle-check text-emerald-600"></i>
             </div>
             <div id="kpiApproved" class="font-heading text-2xl font-bold text-emerald-700 mt-1">0</div>
-            <div class="text-[11px] text-slate-400">พร้อมส่งมอบ / เสร็จสิ้น</div>
+            <div class="text-[11px] text-slate-400">ดำเนินการเสร็จสิ้น</div>
           </div>
         </div>
 
-        <!-- Toolbar & Quick Filters -->
+        <!-- Requests Filter & Action Toolbar -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openNewRequestModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#13315C] hover:from-[#13315C] hover:to-[#1E40AF] text-white font-heading font-bold text-xs shadow-md flex items-center gap-2 transition">
-                <i class="fa-solid fa-file-circle-plus text-amber-400"></i>
-                <span>รับคำร้องใหม่ (ภ.พ.01 / 08 / 09)</span>
-              </button>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-heading">
+              <button type="button" id="qf_ALL" onclick="setQuickFilter('ALL')" class="qf-btn px-3 py-1 rounded-lg bg-[#0B2545] text-white font-semibold transition">ทั้งหมด</button>
+              <button type="button" id="qf_RECEIVED" onclick="setQuickFilter('RECEIVED')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">รอนำส่ง สท.นม.1</button>
+              <button type="button" id="qf_AT_PROVINCE" onclick="setQuickFilter('AT_PROVINCE')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">อยู่ สท.นม.1</button>
+              <button type="button" id="qf_PAUSED" onclick="setQuickFilter('PAUSED')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">รอเอกสารเพิ่ม</button>
+              <button type="button" id="qf_WARN_OVERDUE" onclick="setQuickFilter('WARN_OVERDUE')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">เร่งด่วน SLA</button>
+              <button type="button" id="qf_APPROVED_READY" onclick="setQuickFilter('APPROVED_READY')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">อนุมัติแล้ว</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <select id="filterFormType" onchange="renderRequestsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-heading bg-slate-50">
-                <option value="ALL">ทุกประเภทแบบคำร้อง</option>
-                <option value="ภ.พ.01">ภ.พ.01 (จดทะเบียน VAT)</option>
-                <option value="ภ.พ.08">ภ.พ.08 (โอน/ควบรวมกิจการ)</option>
-                <option value="ภ.พ.09">ภ.พ.09 (เปลี่ยนแปลงทะเบียน)</option>
-                <option value="อื่นๆ">อื่นๆ (ใบแทน/คัดสำเนา)</option>
-              </select>
-              <div class="relative flex-1 sm:w-64">
-                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
-                <input type="text" id="searchInput" oninput="renderRequestsTable()" placeholder="ค้นหาเลขคำร้อง, รหัสสำหรับติดตามผล, ชื่อผู้ยื่น..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#0B2545]" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Status Filter Pills -->
-          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs font-heading">
-            <button type="button" id="qf_ALL" onclick="setQuickFilter('ALL')" class="qf-btn px-3 py-1 rounded-lg bg-[#0B2545] text-white transition">ทั้งหมด</button>
-            <button type="button" id="qf_RECEIVED" onclick="setQuickFilter('RECEIVED')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">รอนำส่งสรรพากรพื้นที่นครราชสีมา 1</button>
-            <button type="button" id="qf_AT_PROVINCE" onclick="setQuickFilter('AT_PROVINCE')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">อยู่ที่สรรพากรพื้นที่นครราชสีมา 1</button>
-            <button type="button" id="qf_PAUSED" onclick="setQuickFilter('PAUSED')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">รอเอกสารเพิ่ม</button>
-            <button type="button" id="qf_WARN_OVERDUE" onclick="setQuickFilter('WARN_OVERDUE')" class="qf-btn px-3 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold hover:bg-red-100 transition">
-              <i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i>ใกล้ครบ / เกินกำหนด SLA
+            <button type="button" onclick="openNewRequestModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#13315C] hover:from-[#13315C] hover:to-[#1E40AF] text-white font-heading font-bold text-xs shadow flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>รับคำร้องใหม่ (ออกใบรับ QR)</span>
             </button>
-            <button type="button" id="qf_APPROVED_READY" onclick="setQuickFilter('APPROVED_READY')" class="qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">อนุมัติแล้ว / ปิดงาน</button>
           </div>
-        </div>
 
-        <!-- Requests Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+            <div class="sm:col-span-3">
+              <select id="filterFormType" onchange="renderRequestsTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-heading">
+                <option value="ALL">ทุกประเภทแบบ (ภ.พ.01 / 08 / 09)</option>
+                <option value="ภ.พ.01">เฉพาะ ภ.พ.01</option>
+                <option value="ภ.พ.08">เฉพาะ ภ.พ.08</option>
+                <option value="ภ.พ.09">เฉพาะ ภ.พ.09</option>
+                <option value="อื่นๆ">เฉพาะ อื่นๆ</option>
+              </select>
+            </div>
+            <div class="sm:col-span-9 relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="searchInput" oninput="renderRequestsTable()" placeholder="ค้นหาเลขคำร้อง, รหัสติดตามผล, ชื่อผู้ประกอบการ, เลขประจำตัวผู้เสียภาษี 13 หลัก หรือเบอร์โทรศัพท์..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-[#0B2545]" />
+            </div>
+          </div>
+
+          <!-- Requests Table -->
+          <div class="overflow-x-auto border border-slate-100 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
-                  <th class="py-3 px-3"><i class="fa-solid fa-hashtag mr-1 text-slate-400"></i>เลขคำร้อง / รหัสสำหรับติดตามผล</th>
-                  <th class="py-3 px-3"><i class="fa-regular fa-calendar mr-1 text-slate-400"></i>วันที่รับเรื่อง</th>
-                  <th class="py-3 px-3"><i class="fa-solid fa-file-lines mr-1 text-slate-400"></i>แบบ / วัตถุประสงค์</th>
-                  <th class="py-3 px-3"><i class="fa-solid fa-building-user mr-1 text-slate-400"></i>ผู้ยื่นคำร้อง</th>
-                  <th class="py-3 px-3"><i class="fa-solid fa-list-check mr-1 text-slate-400"></i>สถานะปัจจุบัน</th>
-                  <th class="py-3 px-3"><i class="fa-solid fa-stopwatch mr-1 text-slate-400"></i>กรอบเวลา SLA</th>
-                  <th class="py-3 px-3 text-right">ดำเนินการ</th>
+                  <th class="py-2.5 px-3">เลขคำร้อง / รหัสติดตาม</th>
+                  <th class="py-2.5 px-3">วันที่รับ / กำหนดเสร็จ</th>
+                  <th class="py-2.5 px-3">แบบ / วัตถุประสงค์</th>
+                  <th class="py-2.5 px-3">ผู้ประกอบการ</th>
+                  <th class="py-2.5 px-3">สถานะปัจจุบัน</th>
+                  <th class="py-2.5 px-3">ระยะเวลา SLA</th>
+                  <th class="py-2.5 px-3 text-right">ดำเนินการ</th>
                 </tr>
               </thead>
               <tbody id="requestsTableBody" class="divide-y divide-slate-100"></tbody>
@@ -494,7 +489,7 @@
       </div>
 
       <!-- ================================================================= -->
-      <!-- TAB 2: MONTHLY PERFORMANCE REPORT BY FORM TYPE & GECC ANALYTICS   -->
+      <!-- TAB 2: MONTHLY PERFORMANCE REPORT BY FORM TYPE & SATISFACTION     -->
       <!-- ================================================================= -->
       <div id="tab_analytics" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -583,7 +578,7 @@
           </div>
         </div>
 
-        <!-- Bottleneck & GECC Satisfaction Grid -->
+        <!-- Bottleneck & Satisfaction Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-gauge-high text-indigo-600 mr-1.5"></i>วิเคราะห์ระยะเวลาเฉลี่ยแยกตามขั้นตอน</h3>
@@ -664,16 +659,16 @@
       </div>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: EMAIL NOTIFICATIONS & OUTBOX LOG                           -->
+      <!-- TAB 3: EMAIL NOTIFICATIONS & AUTOMATIC GMAIL DISPATCH             -->
       <!-- ================================================================= -->
       <div id="tab_emails" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
           <div class="border-b border-slate-100 pb-2.5 flex items-start justify-between gap-2">
             <div>
               <h3 class="font-heading font-bold text-sm text-[#0B2545]">
-                <i class="fa-solid fa-envelope-open-text text-amber-600 mr-1.5"></i>ตั้งค่าการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้อง
+                <i class="fa-solid fa-envelope-open-text text-amber-600 mr-1.5"></i>ตั้งค่าส่งอีเมลอัตโนมัติ (Gmail สำนักงาน)
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">ส่งอีเมลแจ้งความคืบหน้าไปยังผู้ยื่นคำร้องโดยตรงเท่านั้น</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">ส่งอีเมลแจ้งความคืบหน้าไปยังผู้ยื่นคำร้องโดยอัตโนมัติ</p>
             </div>
             <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-heading text-[10px] font-semibold shrink-0">
               <i class="fa-solid fa-shield-halved mr-1"></i>Admin
@@ -687,42 +682,151 @@
           </div>
 
           <div id="emailSettingsControls" class="space-y-3 text-xs">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="cfgSendOnCreate" class="rounded text-blue-600" />
-              <span>ส่งอีเมลยืนยันผู้ยื่นเมื่อรับคำร้องใหม่</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="cfgSendOnDispatch" class="rounded text-blue-600" />
-              <span>ส่งอีเมลแจ้งผู้ยื่นเมื่อนำส่งคำร้องไปยังสรรพากรพื้นที่นครราชสีมา 1 แล้ว</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="cfgSendOnMissingDoc" class="rounded text-blue-600" />
-              <span>ส่งอีเมลด่วนเมื่อสรรพากรพื้นที่นครราชสีมา 1 ขอเอกสารเพิ่มเติม</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="cfgSendOnApproved" class="rounded text-blue-600" />
-              <span>ส่งอีเมลแจ้งผู้ยื่นเมื่อสรรพากรพื้นที่นครราชสีมา 1 อนุมัติแล้ว</span>
-            </label>
+            <!-- Office Gmail Sender Card -->
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-[#0B2545] text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
+                <i class="fa-solid fa-envelope text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-heading font-bold text-[#0B2545] truncate">อีเมลหลักของสำนักงาน</div>
+                <div class="font-mono text-[11px] text-blue-800 font-semibold truncate" id="emailSenderAddressPreview">pbsoft.kpi@gmail.com</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-heading font-semibold text-slate-700 mb-1">อีเมลผู้ส่งของสำนักงาน (Gmail)</label>
+              <input type="email" id="cfgEmailSenderAddress" value="pbsoft.kpi@gmail.com" placeholder="pbsoft.kpi@gmail.com" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono" />
+            </div>
+
+            <div>
+              <label class="block font-heading font-semibold text-slate-700 mb-1">LINE Messaging API Webhook / Proxy URL (Google Apps Script)</label>
+              <input type="text" id="cfgLineWebhookUrl" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px]" />
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1.5">
+                <button type="button" onclick="copyLineAppsScript()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-heading text-[11px] font-semibold">
+                  <i class="fa-solid fa-code mr-1"></i>คัดลอกสคริปต์ LINE API
+                </button>
+                <button type="button" onclick="testSendLineOa()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-heading text-[11px] font-semibold">
+                  <i class="fa-solid fa-paper-plane mr-1"></i>ทดสอบส่ง LINE
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 space-y-2">
+              <div class="font-heading font-semibold text-slate-700">เงื่อนไขการส่งอีเมลอัตโนมัติ:</div>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfgSendOnCreate" class="rounded text-blue-600" />
+                <span>ส่งอีเมลยืนยันผู้ยื่นเมื่อรับคำร้องใหม่</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfgSendOnDispatch" class="rounded text-blue-600" />
+                <span>ส่งอีเมลแจ้งผู้ยื่นเมื่อนำส่งคำร้องไปยังสรรพากรพื้นที่นครราชสีมา 1 แล้ว</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfgSendOnMissingDoc" class="rounded text-blue-600" />
+                <span>ส่งอีเมลด่วนเมื่อสรรพากรพื้นที่นครราชสีมา 1 ขอเอกสารเพิ่มเติม</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cfgSendOnApproved" class="rounded text-blue-600" />
+                <span>ส่งอีเมลแจ้งผู้ยื่นเมื่อสรรพากรพื้นที่นครราชสีมา 1 อนุมัติแล้ว</span>
+              </label>
+            </div>
+
             <div class="pt-2">
-              <button type="button" id="btnSaveEmailSettings" onclick="saveEmailSettings()" class="w-full py-2 rounded-xl bg-[#0B2545] hover:bg-[#13315C] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-heading font-semibold transition">บันทึกตั้งค่า</button>
+              <button type="button" id="btnSaveEmailSettings" onclick="saveEmailSettings()" class="w-full py-2 rounded-xl bg-[#0B2545] hover:bg-[#13315C] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-heading font-semibold transition">บันทึกตั้งค่าอีเมล</button>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="font-heading font-bold text-sm text-[#0B2545]">ประวัติการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้อง (Email Outbox Log)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
-                  <th class="py-2 px-3">วัน-เวลาที่ส่ง</th>
-                  <th class="py-2 px-3">ผู้รับ</th>
-                  <th class="py-2 px-3">หัวข้ออีเมล</th>
-                  <th class="py-2 px-3 text-right">ตัวอย่าง</th>
-                </tr>
-              </thead>
-              <tbody id="emailOutboxTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Compose & Edit Email Template Before Sending -->
+          <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-[#0B2545] flex items-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                  <span>พิมพ์แม่แบบและส่งอีเมลแจ้งเตือน (แก้ไขข้อความก่อนส่งได้)</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">เลือกคำร้องและแม่แบบ พิมพ์แก้ไขหัวข้อหรือเนื้อหาให้เรียบร้อยก่อนกดส่งอีเมลจริง หรือสั่งพิมพ์ตัวอย่าง</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0B2545] font-heading text-[10px] font-semibold">
+                รองรับตัวแปรอัตโนมัติ
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-heading font-semibold text-slate-700 mb-1">1. เลือกคำร้องที่ต้องการแจ้งเตือน</label>
+                <select id="composeEmailRequestSelect" onchange="onComposeEmailRequestOrTemplateChange()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 font-heading"></select>
+              </div>
+              <div>
+                <label class="block font-heading font-semibold text-slate-700 mb-1">2. เลือกแม่แบบข้อความ (Template)</label>
+                <select id="composeEmailTemplateType" onchange="onComposeEmailRequestOrTemplateChange()" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 font-heading">
+                  <option value="CREATE">แม่แบบ 1: ยืนยันการรับคำร้องใหม่</option>
+                  <option value="DISPATCH">แม่แบบ 2: แจ้งนำส่ง สท.นครราชสีมา 1</option>
+                  <option value="MISSING_DOC">แม่แบบ 3: แจ้งขอเอกสารเพิ่มเติม (ด่วน)</option>
+                  <option value="APPROVED">แม่แบบ 4: แจ้งผลการอนุมัติ / รอรับเอกสาร</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <label class="block font-heading font-semibold text-slate-700 mb-1">อีเมลผู้รับ (To) *</label>
+                <input type="email" id="composeEmailTo" placeholder="example@company.co.th" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono" />
+              </div>
+              <div class="sm:col-span-7">
+                <label class="block font-heading font-semibold text-slate-700 mb-1">หัวข้ออีเมล (Subject) *</label>
+                <input type="text" id="composeEmailSubject" placeholder="หัวข้ออีเมล..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <label class="font-heading font-semibold text-slate-700">พิมพ์ / แก้ไขเนื้อหาแม่แบบอีเมลก่อนส่ง:</label>
+                <span class="text-[10px] text-slate-400">ตัวแปรที่ใช้ได้: {taxpayerName}, {requestNo}, {formType}, {secretCode}, {dueDate}</span>
+              </div>
+              <textarea id="composeEmailBody" rows="5" placeholder="พิมพ์ข้อความอีเมลที่ต้องการส่ง..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed focus:outline-none focus:border-[#0B2545]"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="printComposedEmailPreview()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-heading font-semibold text-[11px] transition">
+                  <i class="fa-solid fa-print text-blue-700 mr-1"></i>พิมพ์ตัวอย่างแม่แบบ
+                </button>
+                <button type="button" id="btnSaveEmailTemplatePreset" onclick="saveCurrentAsEmailTemplate()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-heading font-semibold text-[11px] transition">
+                  <i class="fa-solid fa-bookmark mr-1"></i>บันทึกเป็นแม่แบบมาตรฐาน
+                </button>
+              </div>
+              <button type="button" onclick="sendComposedEmailNow()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#13315C] hover:from-[#13315C] hover:to-[#1E40AF] text-white font-heading font-bold shadow flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-paper-plane text-amber-400"></i><span>ส่งอีเมลทันที</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Email Outbox Log -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-[#0B2545]">ประวัติการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้อง (Email Outbox Log)</h3>
+                <p class="text-[11px] text-slate-500">ส่งออกในนาม <strong>pbsoft.kpi@gmail.com</strong> (สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่)</p>
+              </div>
+              <span id="emailAutoDispatchBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold">
+                <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>เชื่อมต่อส่งอีเมลอัตโนมัติแล้ว
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-heading">
+                    <th class="py-2 px-3">วัน-เวลาที่ส่ง</th>
+                    <th class="py-2 px-3">ผู้รับ</th>
+                    <th class="py-2 px-3">หัวข้ออีเมล / สถานะส่ง</th>
+                    <th class="py-2 px-3 text-right">ตัวอย่าง</th>
+                  </tr>
+                </thead>
+                <tbody id="emailOutboxTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -814,8 +918,8 @@
               <h3 class="font-heading font-bold text-sm text-[#0B2545]">ประวัติการส่งแจ้งเตือนผ่าน LINE OA (LINE OA Outbox Log)</h3>
               <p class="text-[11px] text-slate-500">ข้อความแจ้งเตือนความคืบหน้าที่ส่งไปยังผู้ยื่นคำร้องโดยตรง</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold">
-              <i class="fa-solid fa-circle-check text-[#06C755] mr-1"></i>พร้อมส่งอัตโนมัติเมื่อเปลี่ยนสถานะ
+            <span id="lineAutoDispatchBadge" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-heading text-[11px] font-semibold">
+              <i class="fa-solid fa-circle-info mr-1"></i>รอใส่ Web App URL เพื่อส่งเข้า LINE อัตโนมัติ
             </span>
           </div>
           <div class="overflow-x-auto">
@@ -1447,6 +1551,9 @@
           <button type="button" id="dmPrintHandoverBtn" onclick="printA4HandoverCertificate()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-heading font-bold shadow">
             <i class="fa-solid fa-file-signature mr-1"></i>พิมพ์หลักฐานส่งมอบ A4
           </button>
+          <button type="button" onclick="openEmailComposerForActiveRequest()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/40 text-sky-100 font-heading">
+            <i class="fa-solid fa-envelope-open-text mr-1"></i>พิมพ์แม่แบบส่งอีเมล
+          </button>
           <button type="button" onclick="toggleEditRequestPanel()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-heading">
             <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไขข้อมูล
           </button>
@@ -1792,12 +1899,16 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div><strong>ผู้ส่ง:</strong> <span id="epFrom">pbsoft.kpi@gmail.com</span></div>
           <div><strong>ผู้รับ:</strong> <span id="epTo">-</span></div>
           <div><strong>หัวข้อ:</strong> <span id="epSubject">-</span></div>
           <div><strong>เวลาส่ง:</strong> <span id="epTime">-</span></div>
         </div>
         <div id="epBody" class="p-4 rounded-xl border border-slate-200 bg-white leading-relaxed space-y-2"></div>
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="printSingleOutboxEmail()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-heading font-semibold">
+            <i class="fa-solid fa-print text-blue-700 mr-1"></i>พิมพ์ฉบับนี้
+          </button>
           <button type="button" onclick="closeModal('emailPreviewModal')" class="px-4 py-1.5 rounded-xl bg-[#0B2545] text-white font-heading">ปิดหน้าต่าง</button>
         </div>
       </div>
@@ -1874,9 +1985,10 @@
     const STORAGE_KEY = 'TRACKING_SYSTEM_PP_BUAYAI_V3';
     const PERSISTENT_LOGO_KEY = 'TSP_BUAYAI_PERSISTENT_GDRIVE_LOGO_V1';
     const SIMULATED_TODAY = '2026-12-15';
-    // หากต้องการให้ทุกเครื่องและมือถือสแกน QR เชื่อมต่อ Supabase อัตโนมัติ ให้วาง URL และ Anon Key ไว้ใน 2 บรรทัดด้านล่างนี้
-    const EMBEDDED_SUPABASE_URL = '';
-    const EMBEDDED_SUPABASE_ANON_KEY = '';
+    const EMBEDDED_SUPABASE_URL = 'https://lamzeltmbptvnvxynkib.supabase.co';
+    const EMBEDDED_SUPABASE_ANON_KEY = 'sb_publishable_6-yFOawgWC93n1UUon8ohA_9EkK3c-c';
+    const EMBEDDED_EMAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyWKlC17W_GkhDIcDDs0ldGPz_wH6JV91JqEeyeor_UQLcp7KahSDeT1xO6CYL6tLA3/exec';
+    const EMBEDDED_LINE_WEBHOOK_URL = '';
 
     const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -2038,16 +2150,37 @@
       ],
       purposeChecklists: JSON.parse(JSON.stringify(DEFAULT_PURPOSE_CHECKLISTS)),
       emailSettings: {
+        senderEmail: 'pbsoft.kpi@gmail.com',
+        senderName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+        webhookUrl: EMBEDDED_EMAIL_WEBHOOK_URL,
         sendOnCreate: true,
         sendOnDispatch: true,
         sendOnMissingDoc: true,
-        sendOnApproved: true
+        sendOnApproved: true,
+        templates: {
+          CREATE: {
+            subject: '[สรรพากรสาขาบัวใหญ่] ยืนยันการรับคำร้อง {requestNo} ({formType})',
+            body: 'เรียน {taxpayerName}\n\nสำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้องเลขที่ {requestNo} ({formType} - {formPurpose}) เรียบร้อยแล้ว\nกำหนดแล้วเสร็จภายในวันที่ {dueDate}\n\nรหัสสำหรับติดตามผลของท่านคือ: {secretCode}\nสามารถตรวจสอบสถานะออนไลน์ได้ตลอด 24 ชั่วโมง'
+          },
+          DISPATCH: {
+            subject: '[สรรพากรสาขาบัวใหญ่] แจ้งนำส่งคำร้อง {requestNo} ไปยัง สท.นครราชสีมา 1',
+            body: 'เรียน {taxpayerName}\n\nคำร้องเลขที่ {requestNo} ({formType} - {formPurpose}) มีความคืบหน้าดังนี้:\n{statusMessage}\n\nรหัสสำหรับติดตามผล: {secretCode}'
+          },
+          MISSING_DOC: {
+            subject: '[ด่วน - สรรพากรสาขาบัวใหญ่] แจ้งขอเอกสารเพิ่มเติม คำร้อง {requestNo}',
+            body: 'เรียน {taxpayerName}\n\nคำร้องเลขที่ {requestNo} ({formType} - {formPurpose}) แจ้งขอเอกสารเพิ่มเติม:\n{statusMessage}\n\nกรุณานำส่งเอกสารเพิ่มเติม ณ สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ (ระบบหยุดนับวันทำการชั่วคราว)\nรหัสสำหรับติดตามผล: {secretCode}'
+          },
+          APPROVED: {
+            subject: '[สรรพากรสาขาบัวใหญ่] แจ้งผลการอนุมัติคำร้อง {requestNo}',
+            body: 'เรียน {taxpayerName}\n\nคำร้องเลขที่ {requestNo} ({formType} - {formPurpose}) ได้รับการอนุมัติแล้ว:\n{statusMessage}\n\nรหัสสำหรับติดตามผล: {secretCode}'
+          }
+        }
       },
       lineSettings: {
         oaName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
         oaId: '@rd-buayai',
         addFriendUrl: 'https://line.me/R/ti/p/@rd-buayai',
-        webhookUrl: '',
+        webhookUrl: EMBEDDED_LINE_WEBHOOK_URL,
         sendOnCreate: true,
         sendOnStatusChange: true,
         sendOnMissingDoc: true,
@@ -2062,6 +2195,7 @@
           requestNo: 'PP-2569-0124',
           secretCode: 'BY-0124-9F4C',
           dueDateText: '16 ธ.ค. 2569',
+          deliveryMode: 'บันทึกใน Outbox',
           statusTitle: 'นำส่งสรรพากรพื้นที่นครราชสีมา 1 แล้ว (อยู่ระหว่างพิจารณา)',
           messageText: 'คำร้อง ภ.พ.01 (จดทะเบียนใหม่) ได้นำส่งไปยังสรรพากรพื้นที่นครราชสีมา 1 แล้ว ตามหนังสือนำส่ง นม 0724.05/098'
         }
@@ -2070,10 +2204,12 @@
         {
           id: 'EM-1001',
           time: '11 ธ.ค. 2569 10:16 น.',
+          from: 'pbsoft.kpi@gmail.com',
           to: 'account@buayailogistics.co.th',
           recipientLabel: 'บริษัท บัวใหญ่ โลจิสติกส์ จำกัด',
           requestNo: 'PP-2569-0124',
           category: 'ยืนยันรับคำร้องใหม่',
+          deliveryMode: 'บันทึกใน Outbox',
           subject: '[สรรพากรสาขาบัวใหญ่] ยืนยันการรับคำร้อง PP-2569-0124 (ภ.พ.01)',
           bodyHtml: '<p>เรียน บริษัท บัวใหญ่ โลจิสติกส์ จำกัด</p><p>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้องเลขที่ <strong>PP-2569-0124</strong> เรียบร้อยแล้ว รหัสสำหรับติดตามผล: <strong>BY-0124-9F4C</strong></p>'
         }
@@ -2361,8 +2497,18 @@
       merged.slaConfigs = Array.isArray(merged.slaConfigs) && merged.slaConfigs.length > 0 ? merged.slaConfigs : JSON.parse(JSON.stringify(DEFAULT_STATE.slaConfigs));
       merged.systemLogs = Array.isArray(merged.systemLogs) ? merged.systemLogs : JSON.parse(JSON.stringify(DEFAULT_STATE.systemLogs));
       merged.emailSettings = Object.assign({}, DEFAULT_STATE.emailSettings, parsed.emailSettings || {});
+      if (!merged.emailSettings.senderEmail) merged.emailSettings.senderEmail = 'pbsoft.kpi@gmail.com';
+      if (!merged.emailSettings.webhookUrl) merged.emailSettings.webhookUrl = EMBEDDED_EMAIL_WEBHOOK_URL;
+      merged.emailSettings.templates = Object.assign(
+        {},
+        JSON.parse(JSON.stringify(DEFAULT_STATE.emailSettings.templates)),
+        (parsed.emailSettings && parsed.emailSettings.templates) || {}
+      );
       merged.emailOutbox = Array.isArray(merged.emailOutbox) ? merged.emailOutbox : JSON.parse(JSON.stringify(DEFAULT_STATE.emailOutbox));
       merged.lineSettings = Object.assign({}, DEFAULT_STATE.lineSettings, parsed.lineSettings || {});
+      if (!merged.lineSettings.webhookUrl && EMBEDDED_LINE_WEBHOOK_URL) {
+        merged.lineSettings.webhookUrl = EMBEDDED_LINE_WEBHOOK_URL;
+      }
       merged.lineOutbox = Array.isArray(merged.lineOutbox) ? merged.lineOutbox : JSON.parse(JSON.stringify(DEFAULT_STATE.lineOutbox));
       merged.requests = (Array.isArray(merged.requests) ? merged.requests : []).map(r => ({
         ...r,
@@ -3049,13 +3195,14 @@
       appState.requests.unshift(newReq);
 
       if (emailOptIn && email && appState.emailSettings?.sendOnCreate !== false) {
+        const rendered = renderEmailFromTemplate('CREATE', newReq);
         queueEmailNotification(
           email,
           taxpayerName,
           newReq.requestNo,
           'ยืนยันรับคำร้องใหม่',
-          `[สรรพากรสาขาบัวใหญ่] ยืนยันการรับคำร้อง ${newReq.requestNo} (${formType})`,
-          `<p>เรียน ${taxpayerName}</p><p>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้องเลขที่ <strong>${newReq.requestNo}</strong> (${formType} - ${formPurpose}) เรียบร้อยแล้ว</p><p>รหัสสำหรับติดตามผลของท่านคือ: <strong>${newReq.secretCode}</strong></p>`
+          rendered.subject,
+          rendered.bodyHtml
         );
       }
 
@@ -3297,7 +3444,6 @@
       const actorLabel = currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'เจ้าพนักงาน';
       const todayIso = getActiveTodayIso();
 
-      // Handle Pause / Resume business days calculation
       if (prevStatus === 'PAUSED_MISSING_DOC' && nextStatus !== 'PAUSED_MISSING_DOC' && req.pauseStartDate) {
         const pausedDays = countBusinessDaysBetween(req.pauseStartDate, todayIso);
         req.pausedBusinessDays = (req.pausedBusinessDays || 0) + pausedDays;
@@ -3358,18 +3504,19 @@
       // Trigger Email Notification
       if (req.emailOptIn && req.email) {
         const eCfg = appState.emailSettings || {};
-        const shouldSendEmail =
-          (nextStatus === 'SENT_TO_PROVINCE' && eCfg.sendOnDispatch !== false) ||
-          (nextStatus === 'PAUSED_MISSING_DOC' && eCfg.sendOnMissingDoc !== false) ||
-          (nextStatus === 'APPROVED_READY' && eCfg.sendOnApproved !== false);
-        if (shouldSendEmail) {
+        const tplKey =
+          nextStatus === 'SENT_TO_PROVINCE' && eCfg.sendOnDispatch !== false ? 'DISPATCH' :
+          nextStatus === 'PAUSED_MISSING_DOC' && eCfg.sendOnMissingDoc !== false ? 'MISSING_DOC' :
+          nextStatus === 'APPROVED_READY' && eCfg.sendOnApproved !== false ? 'APPROVED' : null;
+        if (tplKey) {
+          const rendered = renderEmailFromTemplate(tplKey, req, statusMessage);
           queueEmailNotification(
             req.email,
             req.taxpayerName,
             req.requestNo,
             STATUS_META[nextStatus]?.label || nextStatus,
-            `[สรรพากรสาขาบัวใหญ่] แจ้งความคืบหน้าคำร้อง ${req.requestNo}`,
-            `<p>เรียน ${req.taxpayerName}</p><p>คำร้องเลขที่ <strong>${req.requestNo}</strong> (${req.formType}) มีความคืบหน้าดังนี้:</p><p><strong>${statusMessage}</strong></p><p>รหัสสำหรับติดตามผล: <strong>${req.secretCode}</strong></p>`
+            rendered.subject,
+            rendered.bodyHtml
           );
         }
       }
@@ -3656,18 +3803,26 @@
           <div class="space-y-2.5 border-l-2 border-blue-200 pl-3 ml-1.5">
             ${publicLogs.map(lg => `
               <div class="relative">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0B2545] border-2 border-amber-400 absolute -left-[19px] top-1"></span>
+                <div class="w-2.5 h-2.5 rounded-full bg-[#0B2545] border-2 border-white absolute -left-[17px] top-1"></div>
                 <div class="text-[10px] font-heading font-semibold text-blue-800">ขั้นตอนที่ ${lg.stepNo} • ${lg.time}</div>
-                <div class="text-slate-700 leading-relaxed mt-0.5">${lg.text}</div>
+                <div class="text-slate-700 leading-snug">${lg.text}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- LINE OA Quick Connect -->
-        <a href="${addFriendUrl}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-heading font-bold text-center shadow-xs transition">
-          <i class="fa-brands fa-line text-base mr-1.5"></i>เพิ่มเพื่อน LINE OA สาขาบัวใหญ่ เพื่อรับแจ้งเตือนอัตโนมัติ
-        </a>
+        <!-- LINE OA Quick Connect & Auto-Binding Instruction -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+          <a href="${addFriendUrl}" target="_blank" rel="noopener noreferrer" class="block p-2.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-heading font-bold text-center shadow-xs transition">
+            <i class="fa-brands fa-line text-base mr-1.5"></i>1. เพิ่มเพื่อน LINE OA สาขาบัวใหญ่ (${appState.lineSettings?.oaId || '@rd-buayai'})
+          </a>
+          <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-emerald-200 text-[11px]">
+            <span class="text-slate-700 leading-snug">2. พิมพ์ส่งรหัส <strong class="font-mono text-emerald-800">${req.secretCode}</strong> ในแชท LINE OA เพื่อรับแจ้งเตือนอัตโนมัติ</span>
+            <button type="button" onclick="copyTextToClipboard('${req.secretCode}', 'คัดลอกรหัส ${req.secretCode} แล้ว นำไปวางส่งในแชท LINE OA ได้ทันที')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-heading font-bold shrink-0">
+              <i class="fa-regular fa-copy mr-1"></i>คัดลอกรหัส
+            </button>
+          </div>
+        </div>
 
         <!-- Service Satisfaction Evaluation (1-5 Stars + Optional Suggestion) -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
@@ -4711,7 +4866,6 @@
 
       const isLandscape = activePdfOrientation === 'landscape';
 
-      // Create an isolated off-screen A4 container at exact inner width (186mm portrait / 273mm landscape) so multi-page PDF never clips
       const pdfWrapper = document.createElement('div');
       pdfWrapper.className = 'a4-report-doc';
       pdfWrapper.style.width = isLandscape ? '273mm' : '186mm';
@@ -4852,7 +5006,6 @@
         let driveFileId = appState.googleDriveLogo?.fileId || '';
         let driveDirectUrl = appState.googleDriveLogo?.directUrl || '';
 
-        // If Google Apps Script endpoint is configured, upload directly into Google Drive folder
         const scriptUrl = appState.googleDriveLogo?.appsScriptUrl;
         const folderId = appState.googleDriveLogo?.folderId;
         if (scriptUrl) {
@@ -4910,7 +5063,6 @@
       const fileId = extractGoogleDriveFileId(rawInput);
       const directUrl = fileId ? buildGoogleDriveImageUrl(fileId) : rawInput;
 
-      // Attempt to cache DataURL for seamless offline & PDF rendering
       let cachedDataUrl = '';
       try {
         const resp = await fetch(directUrl);
@@ -5025,27 +5177,335 @@
       }
     }
 
+    function applyEmailTemplateVariables(rawText, req, statusMessage = '') {
+      const sla = req ? evaluateRequestSLA(req) : { effectiveDueDate: getActiveTodayIso() };
+      const defaultMsg = req
+        ? (STATUS_META[req.status]?.label || req.status)
+        : 'อยู่ระหว่างดำเนินการ';
+      const vars = {
+        '{taxpayerName}': req ? req.taxpayerName : 'ผู้ยื่นคำร้อง',
+        '{requestNo}': req ? req.requestNo : 'PP-2569-XXXX',
+        '{formType}': req ? req.formType : 'ภ.พ.01',
+        '{formPurpose}': req ? req.formPurpose : 'ยื่นคำร้องทางภาษี',
+        '{secretCode}': req ? req.secretCode : 'BY-XXXX-XXXX',
+        '{statusMessage}': statusMessage || defaultMsg,
+        '{dueDate}': formatThaiDate(sla.effectiveDueDate, true)
+      };
+      let out = String(rawText || '');
+      Object.keys(vars).forEach(k => {
+        out = out.split(k).join(vars[k]);
+      });
+      return out;
+    }
+
+    function plainTextEmailToHtml(plainText) {
+      const escaped = String(plainText || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .split(/\n{2,}/)
+        .map(p => `<p style="margin:0 0 10px 0;">${p.replace(/\n/g, '<br/>')}</p>`)
+        .join('');
+    }
+
+    function renderEmailFromTemplate(templateKey, req, statusMessage = '') {
+      const templates = appState.emailSettings?.templates || DEFAULT_STATE.emailSettings.templates;
+      const tpl = templates[templateKey] || DEFAULT_STATE.emailSettings.templates.CREATE;
+      const subject = applyEmailTemplateVariables(tpl.subject, req, statusMessage);
+      const plainBody = applyEmailTemplateVariables(tpl.body, req, statusMessage);
+      return {
+        subject,
+        plainBody,
+        bodyHtml: plainTextEmailToHtml(plainBody)
+      };
+    }
+
+    function openEmailComposerForActiveRequest() {
+      const reqId = activeDetailRequestId;
+      closeModal('detailModal');
+      switchTab('emails');
+      if (reqId) {
+        const sel = document.getElementById('composeEmailRequestSelect');
+        if (sel) {
+          sel.value = reqId;
+          onComposeEmailRequestOrTemplateChange();
+        }
+      }
+    }
+
+    function populateEmailComposerDropdown() {
+      const sel = document.getElementById('composeEmailRequestSelect');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const reqs = appState.requests || [];
+      if (reqs.length === 0) {
+        sel.innerHTML = `<option value="">-- ยังไม่มีคำร้องในระบบ (กรอกอีเมลและข้อความด้านล่างได้) --</option>`;
+        onComposeEmailRequestOrTemplateChange();
+        return;
+      }
+      sel.innerHTML = reqs.map(r =>
+        `<option value="${r.id}">${r.requestNo} • ${r.taxpayerName} (${r.email || 'ยังไม่ระบุอีเมล'})</option>`
+      ).join('');
+      if (prevVal && reqs.some(r => r.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      onComposeEmailRequestOrTemplateChange();
+    }
+
+    function onComposeEmailRequestOrTemplateChange() {
+      const reqId = document.getElementById('composeEmailRequestSelect')?.value || '';
+      const tplKey = document.getElementById('composeEmailTemplateType')?.value || 'CREATE';
+      const req = (appState.requests || []).find(r => r.id === reqId) || null;
+
+      const toInp = document.getElementById('composeEmailTo');
+      const subInp = document.getElementById('composeEmailSubject');
+      const bodyInp = document.getElementById('composeEmailBody');
+      if (!subInp || !bodyInp) return;
+
+      if (toInp && req) {
+        toInp.value = req.email || '';
+      }
+      const rendered = renderEmailFromTemplate(tplKey, req);
+      subInp.value = rendered.subject;
+      bodyInp.value = rendered.plainBody;
+    }
+
+    function saveCurrentAsEmailTemplate() {
+      if (!currentUser || currentUser.role !== 'Admin') {
+        showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถบันทึกแม่แบบมาตรฐานได้', 'error');
+        return;
+      }
+      const tplKey = document.getElementById('composeEmailTemplateType')?.value || 'CREATE';
+      const subVal = document.getElementById('composeEmailSubject')?.value.trim() || '';
+      const bodyVal = document.getElementById('composeEmailBody')?.value.trim() || '';
+      if (!subVal || !bodyVal) {
+        showToast('กรุณากรอกหัวข้อและเนื้อหาแม่แบบก่อนบันทึก', 'error');
+        return;
+      }
+      if (!appState.emailSettings.templates) {
+        appState.emailSettings.templates = JSON.parse(JSON.stringify(DEFAULT_STATE.emailSettings.templates));
+      }
+      appState.emailSettings.templates[tplKey] = { subject: subVal, body: bodyVal };
+      recordSystemLog('USER_MGMT', `บันทึกแม่แบบอีเมลมาตรฐาน (${tplKey})`);
+      saveState();
+      showToast('บันทึกข้อความนี้เป็นแม่แบบมาตรฐานเรียบร้อยแล้ว', 'success');
+    }
+
+    function printComposedEmailPreview() {
+      const to = (document.getElementById('composeEmailTo')?.value || '').trim() || '(ยังไม่ระบุอีเมลผู้รับ)';
+      const subject = (document.getElementById('composeEmailSubject')?.value || '').trim() || '-';
+      const plainBody = (document.getElementById('composeEmailBody')?.value || '').trim() || '-';
+      const sender = appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com';
+      const bodyHtml = plainTextEmailToHtml(plainBody);
+
+      const html = `
+        <div style="font-family: 'Sarabun', sans-serif; color: #1E293B; width: 100%; max-width: 186mm; margin: 0 auto; font-size: 13px; line-height: 1.65;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B2545; padding-bottom: 10px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              ${getRevenueDeptLogoSvg(50)}
+              <div>
+                <div style="font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 700; color: #0B2545;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                <div style="font-size: 12px; color: #475569;">ต้นฉบับ / ตัวอย่างแม่แบบหนังสือแจ้งเตือนทางอิเล็กทรอนิกส์ (E-Mail)</div>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #475569;">
+              <div><strong>วันที่พิมพ์:</strong> ${formatThaiDate(getActiveTodayIso(), true)}</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12.5px;">
+            <tr>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px; width: 22%; background: #F8FAFC; font-weight: 700;">ผู้ส่ง (From)</td>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ &lt;${sender}&gt;</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px; background: #F8FAFC; font-weight: 700;">ผู้รับ (To)</td>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px;">${to}</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px; background: #F8FAFC; font-weight: 700;">เรื่อง (Subject)</td>
+              <td style="border: 1px solid #CBD5E1; padding: 6px 10px; font-weight: 700; color: #0B2545;">${subject}</td>
+            </tr>
+          </table>
+
+          <div style="border: 1px solid #CBD5E1; border-radius: 6px; padding: 16px; min-height: 110mm; background: #FFFFFF; font-size: 13px;">
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+
+      openA4Preview('พิมพ์ตัวอย่างแม่แบบอีเมลก่อนส่ง', html, `แม่แบบอีเมล_สาขาบัวใหญ่_${getActiveTodayIso()}.pdf`);
+    }
+
+    function sendComposedEmailNow() {
+      const reqId = document.getElementById('composeEmailRequestSelect')?.value || '';
+      const req = (appState.requests || []).find(r => r.id === reqId) || null;
+      const to = (document.getElementById('composeEmailTo')?.value || '').trim();
+      const subject = (document.getElementById('composeEmailSubject')?.value || '').trim();
+      const plainBody = (document.getElementById('composeEmailBody')?.value || '').trim();
+
+      if (!to) {
+        showToast('กรุณาระบุอีเมลผู้รับ (To) ก่อนกดส่งอีเมล', 'error');
+        return;
+      }
+      if (!subject || !plainBody) {
+        showToast('กรุณากรอกหัวข้อและเนื้อหาอีเมลให้ครบถ้วน', 'error');
+        return;
+      }
+
+      if (req && !req.email) {
+        req.email = to;
+        req.emailOptIn = true;
+      }
+
+      const recipientLabel = req ? req.taxpayerName : to;
+      const requestNo = req ? req.requestNo : 'MANUAL-EMAIL';
+      const bodyHtml = plainTextEmailToHtml(plainBody);
+
+      queueEmailNotification(
+        to,
+        recipientLabel,
+        requestNo,
+        'ส่งจากแม่แบบที่กำหนดเอง',
+        subject,
+        bodyHtml
+      );
+      recordSystemLog('REQUEST_AUDIT', `ส่งอีเมลแจ้งเตือนไปยัง ${to} (${subject})`);
+      saveState();
+      renderEmailsView();
+      showToast(`ส่งอีเมลไปยัง ${to} เรียบร้อยแล้ว`, 'success');
+    }
+
     function queueEmailNotification(to, recipientLabel, requestNo, category, subject, bodyHtml) {
       if (!appState.emailOutbox) appState.emailOutbox = [];
-      appState.emailOutbox.unshift({
+      const cfg = appState.emailSettings || {};
+      const senderEmail = cfg.senderEmail || 'pbsoft.kpi@gmail.com';
+      const senderName = cfg.senderName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+      const webhookUrl = (cfg.webhookUrl || EMBEDDED_EMAIL_WEBHOOK_URL || '').trim();
+      const hasWebhook = Boolean(webhookUrl);
+
+      const item = {
         id: `EM-${Date.now()}-${Math.floor(Math.random() * 100)}`,
         time: getCurrentThaiTimestamp(),
+        from: senderEmail,
         to,
         recipientLabel,
         requestNo,
         category,
+        deliveryMode: hasWebhook ? 'ส่งอัตโนมัติผ่าน Gmail' : 'บันทึกใน Outbox',
         subject,
         bodyHtml
-      });
+      };
+      appState.emailOutbox.unshift(item);
       updateEmailOutboxBadge();
+
+      if (hasWebhook) {
+        try {
+          fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              senderEmail,
+              senderName,
+              to,
+              recipientLabel,
+              requestNo,
+              category,
+              subject,
+              bodyHtml
+            })
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function copyEmailAppsScript() {
+      const sender = (document.getElementById('cfgEmailSenderAddress')?.value || appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com').trim();
+      const code = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var senderName = data.senderName || "สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่";
+  var recipient = data.to;
+  var subject = data.subject;
+  var htmlBody = data.bodyHtml +
+    "<hr style='border:none;border-top:1px solid #cbd5e1;margin-top:16px'/>" +
+    "<p style='font-size:12px;color:#475569'>ส่งอัตโนมัติจากระบบ Tracking System PP (" + senderName + " • ${sender})</p>";
+
+  if (recipient) {
+    GmailApp.sendEmail(recipient, subject, "กรุณาเปิดอ่านอีเมลในรูปแบบ HTML", {
+      name: senderName,
+      htmlBody: htmlBody
+    });
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", to: recipient }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('คัดลอกสคริปต์ส่งอีเมลสำหรับ Google Apps Script เรียบร้อยแล้ว', 'success');
+    }
+
+    function testSendOfficeEmail() {
+      const sender = (document.getElementById('cfgEmailSenderAddress')?.value || appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com').trim();
+      const webhookUrl = (document.getElementById('cfgEmailWebhookUrl')?.value || appState.emailSettings?.webhookUrl || '').trim();
+      if (!webhookUrl) {
+        showToast('กรุณาวาง Google Apps Script Web App URL ก่อนกดทดสอบส่งอีเมล', 'error');
+        return;
+      }
+      if (!appState.emailSettings) appState.emailSettings = {};
+      appState.emailSettings.senderEmail = sender;
+      appState.emailSettings.webhookUrl = webhookUrl;
+
+      queueEmailNotification(
+        sender,
+        'ทดสอบระบบอีเมลสำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+        'TEST-EMAIL',
+        'ทดสอบระบบส่งอีเมล',
+        '[Tracking System PP] ทดสอบการเชื่อมต่อส่งอีเมลอัตโนมัติสำเร็จ',
+        `<p>เรียน เจ้าหน้าที่ผู้ดูแลระบบ</p><p>ระบบ <strong>Tracking System PP (สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่)</strong> เชื่อมต่อกับบัญชีอีเมล <strong>${sender}</strong> เรียบร้อยแล้ว</p>`
+      );
+      saveState();
+      renderEmailsView();
+      showToast(`ส่งอีเมลทดสอบไปยัง ${sender} แล้ว กรุณาตรวจสอบกล่องขาเข้า Gmail`, 'success');
     }
 
     function renderEmailsView() {
       const cfg = appState.emailSettings || {};
       const isAdmin = currentUser && currentUser.role === 'Admin';
+      const senderAddr = cfg.senderEmail || 'pbsoft.kpi@gmail.com';
+      const webhookUrl = (cfg.webhookUrl || EMBEDDED_EMAIL_WEBHOOK_URL || '').trim();
+
+      populateEmailComposerDropdown();
+      const saveTplBtn = document.getElementById('btnSaveEmailTemplatePreset');
+      if (saveTplBtn) saveTplBtn.classList.toggle('hidden', !isAdmin);
 
       const lockNotice = document.getElementById('emailSettingsLockedNotice');
       const saveBtn = document.getElementById('btnSaveEmailSettings');
+      const senderPreview = document.getElementById('emailSenderAddressPreview');
+      const autoBadge = document.getElementById('emailAutoDispatchBadge');
+
+      if (senderPreview) senderPreview.textContent = senderAddr;
+      const senderInp = document.getElementById('cfgEmailSenderAddress');
+      const webhookInp = document.getElementById('cfgEmailWebhookUrl');
+      if (senderInp) senderInp.value = senderAddr;
+      if (webhookInp) webhookInp.value = webhookUrl;
+
+      if (autoBadge) {
+        if (webhookUrl) {
+          autoBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold';
+          autoBadge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>เชื่อมต่อส่งอีเมลจริงอัตโนมัติแล้ว';
+        } else {
+          autoBadge.className = 'px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-heading text-[11px] font-semibold';
+          autoBadge.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i>รอใส่ Web App URL เพื่อส่งเข้า Gmail จริง';
+        }
+      }
+
       const checkboxes = ['cfgSendOnCreate', 'cfgSendOnDispatch', 'cfgSendOnMissingDoc', 'cfgSendOnApproved'];
 
       document.getElementById('cfgSendOnCreate').checked = cfg.sendOnCreate !== false;
@@ -5058,6 +5518,8 @@
         saveBtn.disabled = !isAdmin;
         saveBtn.classList.toggle('hidden', !isAdmin);
       }
+      if (senderInp) senderInp.disabled = !isAdmin;
+      if (webhookInp) webhookInp.disabled = !isAdmin;
       checkboxes.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = !isAdmin;
@@ -5078,7 +5540,8 @@
           </td>
           <td class="py-2.5 px-3">
             <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-heading text-[10px] mr-1">${em.category}</span>
-            <span class="text-slate-700">${em.subject}</span>
+            <span class="px-2 py-0.5 rounded ${em.deliveryMode === 'ส่งอัตโนมัติผ่าน Gmail' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'} font-heading text-[10px] mr-1">${em.deliveryMode || 'บันทึกใน Outbox'}</span>
+            <div class="text-slate-700 mt-1">${em.subject}</div>
           </td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap">
             <button type="button" onclick="openEmailPreviewModal('${em.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-[11px]">
@@ -5094,20 +5557,31 @@
         showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถแก้ไขการตั้งค่าอีเมลได้', 'error');
         return;
       }
+      const existingTemplates = appState.emailSettings?.templates || JSON.parse(JSON.stringify(DEFAULT_STATE.emailSettings.templates));
       appState.emailSettings = {
+        senderEmail: document.getElementById('cfgEmailSenderAddress').value.trim() || 'pbsoft.kpi@gmail.com',
+        senderName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+        webhookUrl: document.getElementById('cfgEmailWebhookUrl').value.trim() || EMBEDDED_EMAIL_WEBHOOK_URL,
         sendOnCreate: document.getElementById('cfgSendOnCreate').checked,
         sendOnDispatch: document.getElementById('cfgSendOnDispatch').checked,
         sendOnMissingDoc: document.getElementById('cfgSendOnMissingDoc').checked,
-        sendOnApproved: document.getElementById('cfgSendOnApproved').checked
+        sendOnApproved: document.getElementById('cfgSendOnApproved').checked,
+        templates: existingTemplates
       };
-      recordSystemLog('USER_MGMT', 'แก้ไขการตั้งค่าการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้อง');
+      recordSystemLog('USER_MGMT', `แก้ไขการตั้งค่าการส่งอีเมลอัตโนมัติ (${appState.emailSettings.senderEmail})`);
       saveState();
-      showToast('บันทึกการตั้งค่าการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้องเรียบร้อยแล้ว', 'success');
+      renderEmailsView();
+      showToast('บันทึกการตั้งค่าการส่งอีเมลอัตโนมัติเรียบร้อยแล้ว', 'success');
     }
+
+    let activePreviewOutboxEmailId = null;
 
     function openEmailPreviewModal(emailId) {
       const em = (appState.emailOutbox || []).find(x => x.id === emailId);
       if (!em) return;
+      activePreviewOutboxEmailId = emailId;
+      const fromEl = document.getElementById('epFrom');
+      if (fromEl) fromEl.textContent = `${em.from || appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com'} (สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่)`;
       document.getElementById('epTo').textContent = `${em.recipientLabel} <${em.to}>`;
       document.getElementById('epSubject').textContent = em.subject;
       document.getElementById('epTime').textContent = em.time;
@@ -5115,9 +5589,50 @@
       openModal('emailPreviewModal');
     }
 
+    function printSingleOutboxEmail() {
+      const em = (appState.emailOutbox || []).find(x => x.id === activePreviewOutboxEmailId);
+      if (!em) return;
+      closeModal('emailPreviewModal');
+      const html = `
+        <div style="font-family: 'Sarabun', sans-serif; color: #1E293B; width: 100%; max-width: 186mm; margin: 0 auto; font-size: 13px; line-height: 1.65;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0B2545; padding-bottom: 10px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              ${getRevenueDeptLogoSvg(50)}
+              <div>
+                <div style="font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 700; color: #0B2545;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                <div style="font-size: 12px; color: #475569;">หลักฐานการส่งอีเมลแจ้งเตือนผู้ยื่นคำร้อง (${em.requestNo})</div>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #475569;">
+              <div><strong>ส่งเมื่อ:</strong> ${em.time}</div>
+            </div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12.5px;">
+            <tr><td style="border: 1px solid #CBD5E1; padding: 6px 10px; width: 22%; background: #F8FAFC; font-weight: 700;">ผู้ส่ง</td><td style="border: 1px solid #CBD5E1; padding: 6px 10px;">${em.from || 'pbsoft.kpi@gmail.com'}</td></tr>
+            <tr><td style="border: 1px solid #CBD5E1; padding: 6px 10px; background: #F8FAFC; font-weight: 700;">ผู้รับ</td><td style="border: 1px solid #CBD5E1; padding: 6px 10px;">${em.recipientLabel} &lt;${em.to}&gt;</td></tr>
+            <tr><td style="border: 1px solid #CBD5E1; padding: 6px 10px; background: #F8FAFC; font-weight: 700;">หัวข้อ</td><td style="border: 1px solid #CBD5E1; padding: 6px 10px; font-weight: 700; color: #0B2545;">${em.subject}</td></tr>
+          </table>
+          <div style="border: 1px solid #CBD5E1; border-radius: 6px; padding: 16px; min-height: 100mm; background: #FFFFFF;">
+            ${em.bodyHtml}
+          </div>
+        </div>
+      `;
+      openA4Preview(`พิมพ์หลักฐานอีเมล • ${em.requestNo}`, html, `หลักฐานอีเมล_${em.requestNo}.pdf`);
+    }
+
     // -----------------------------------------------------------------------
     // 11B. LINE OA NOTIFICATION ENGINE & FLEX MESSAGE PREVIEW
     // -----------------------------------------------------------------------
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg || 'คัดลอกข้อความเรียบร้อยแล้ว', 'success');
+    }
+
     function updateLineOutboxBadge() {
       const badge = document.getElementById('lineOutboxCountBadge');
       if (badge) {
@@ -5128,45 +5643,306 @@
     function queueLineNotification(req, statusTitle, messageText) {
       if (!appState.lineOutbox) appState.lineOutbox = [];
       const sla = evaluateRequestSLA(req);
+      const cfg = appState.lineSettings || {};
+      const webhookUrl = (cfg.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL || '').trim();
+      const targetLine = (req.lineId || req.phone || '-').trim();
+      const hasLineUserId = /^U[0-9a-fA-F]{32}$/.test(targetLine);
+      const baseTrackUrl = (window.location.href && window.location.href.startsWith('http'))
+        ? window.location.href.split('?')[0].split('#')[0]
+        : 'https://track.rd-buayai.go.th/';
+      const trackUrl = `${baseTrackUrl}?code=${encodeURIComponent(req.secretCode)}&token=${encodeURIComponent(req.token || '')}`;
+
       const item = {
         id: `LN-${Date.now()}-${Math.floor(Math.random() * 100)}`,
         time: getCurrentThaiTimestamp(),
-        toLineId: req.lineId || req.phone || '-',
+        toLineId: targetLine,
         recipientLabel: req.taxpayerName,
         requestId: req.id,
         requestNo: req.requestNo,
         secretCode: req.secretCode,
         dueDateText: formatThaiDate(sla.effectiveDueDate),
+        deliveryMode: webhookUrl ? (hasLineUserId ? 'ส่งอัตโนมัติเข้า LINE แล้ว' : 'ส่งเข้า Webhook รอจับคู่ User ID') : 'บันทึกใน Outbox',
         statusTitle,
         messageText
       };
       appState.lineOutbox.unshift(item);
       updateLineOutboxBadge();
 
-      // Optional live webhook dispatch if configured by Admin
-      const webhookUrl = appState.lineSettings?.webhookUrl;
       if (webhookUrl) {
         try {
           fetch(webhookUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
-              senderName: appState.lineSettings?.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
-              senderId: appState.lineSettings?.oaId || '@rd-buayai',
-              to: item.toLineId,
-              requestNo: item.requestNo,
-              secretCode: item.secretCode,
+              action: 'pushLine',
+              senderName: cfg.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+              senderId: cfg.oaId || '@rd-buayai',
+              to: targetLine,
+              taxpayerName: req.taxpayerName,
+              taxId: req.taxId || '',
+              phone: req.phone || '',
+              requestNo: req.requestNo,
+              secretCode: req.secretCode,
+              dueDateText: item.dueDateText,
               statusTitle: item.statusTitle,
-              messageText: item.messageText
+              messageText: item.messageText,
+              trackUrl
             })
           }).catch(() => {});
         } catch (e) {}
       }
     }
 
+    function copyLineAppsScript() {
+      const sbUrl = (appState.supabaseConfig?.url || EMBEDDED_SUPABASE_URL || '').trim();
+      const sbKey = (appState.supabaseConfig?.anonKey || EMBEDDED_SUPABASE_ANON_KEY || '').trim();
+      const oaName = (document.getElementById('cfgLineOaName')?.value || appState.lineSettings?.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่').trim();
+
+      const code = `// ============================================================================
+// Google Apps Script: LINE Messaging API (Auto Push + Auto Bind User ID)
+// สำหรับ: ${oaName}
+// ============================================================================
+var LINE_CHANNEL_ACCESS_TOKEN = "วาง_CHANNEL_ACCESS_TOKEN_ของ_LINE_OA_ที่นี่";
+var SUPABASE_URL = "${sbUrl}";
+var SUPABASE_ANON_KEY = "${sbKey}";
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents);
+
+    // 1. รับ Webhook เมื่อผู้เสียภาษีทักแชท / พิมพ์รหัสติดตามผลใน LINE OA ของสำนักงาน
+    if (body.events && Array.isArray(body.events)) {
+      body.events.forEach(function(ev) {
+        handleLineWebhookEvent(ev);
+      });
+      return jsonOk({ status: "webhook_processed" });
+    }
+
+    // 2. รับคำสั่งส่งแจ้งเตือนอัตโนมัติจากเว็บ Tracking System PP
+    var targetUserId = (body.to || "").trim();
+    if (!/^U[0-9a-fA-F]{32}$/.test(targetUserId)) {
+      targetUserId = findLineUserIdInSupabase(body.secretCode, body.requestNo, body.phone);
+    }
+
+    if (targetUserId && /^U[0-9a-fA-F]{32}$/.test(targetUserId)) {
+      sendLineFlexPush(targetUserId, body);
+      return jsonOk({ status: "sent", to: targetUserId });
+    }
+
+    return jsonOk({ status: "queued_no_userid" });
+  } catch (err) {
+    return jsonOk({ status: "error", message: String(err) });
+  }
+}
+
+function handleLineWebhookEvent(ev) {
+  var userId = ev.source && ev.source.userId;
+  var replyToken = ev.replyToken;
+  if (!userId || !replyToken) return;
+
+  if (ev.type === "follow") {
+    replyLineText(replyToken,
+      "ยินดีต้อนรับสู่ ${oaName}\\n" +
+      "กรุณาพิมพ์ส่ง \\"รหัสสำหรับติดตามผล\\" (เช่น BY-0124-9F4C) หรือเลขคำร้องของท่าน เพื่อลงทะเบียนรับแจ้งเตือนความคืบหน้าอัตโนมัติครับ"
+    );
+    return;
+  }
+
+  if (ev.type === "message" && ev.message && ev.message.type === "text") {
+    var keyword = ev.message.text.trim().toUpperCase();
+    var boundReq = bindLineUserIdToSupabase(userId, keyword);
+    if (boundReq) {
+      replyLineText(replyToken,
+        "✅ ลงทะเบียนรับแจ้งเตือนอัตโนมัติสำเร็จ!\\n" +
+        "เลขคำร้อง: " + boundReq.requestNo + "\\n" +
+        "ผู้ยื่นคำร้อง: " + boundReq.taxpayerName + "\\n" +
+        "ระบบจะแจ้งเตือนความคืบหน้าให้ท่านทราบทันทีที่มีการอัปเดตครับ"
+      );
+    } else {
+      replyLineText(replyToken,
+        "หากต้องการผูกบัญชีเพื่อรับแจ้งเตือนอัตโนมัติ กรุณาพิมพ์เฉพาะ \\"รหัสสำหรับติดตามผล\\" 12 หลัก (เช่น BY-0124-9F4C) จากใบรับคำร้องครับ"
+      );
+    }
+  }
+}
+
+function sendLineFlexPush(userId, data) {
+  var flexPayload = {
+    to: userId,
+    messages: [{
+      type: "flex",
+      altText: "📢 แจ้งเตือนคำร้อง " + (data.requestNo || "") + ": " + (data.statusTitle || ""),
+      contents: {
+        type: "bubble",
+        header: {
+          type: "box",
+          layout: "vertical",
+          backgroundColor: "#0B2545",
+          contents: [
+            { type: "text", text: data.senderName || "${oaName}", color: "#FCD34D", size: "xs", weight: "bold" },
+            { type: "text", text: "คำร้อง " + (data.requestNo || "-"), color: "#FFFFFF", size: "lg", weight: "bold", margin: "xs" }
+          ]
+        },
+        body: {
+          type: "box",
+          layout: "vertical",
+          spacing: "sm",
+          contents: [
+            { type: "text", text: data.statusTitle || "อัปเดตสถานะคำร้อง", weight: "bold", size: "sm", color: "#0B2545", wrap: true },
+            { type: "text", text: data.messageText || "-", size: "xs", color: "#334155", wrap: true },
+            { type: "separator", margin: "md" },
+            { type: "text", text: "รหัสติดตามผล: " + (data.secretCode || "-"), size: "xs", weight: "bold", color: "#92400E" },
+            { type: "text", text: "กำหนดแล้วเสร็จ: " + (data.dueDateText || "-"), size: "xs", color: "#1E40AF" }
+          ]
+        },
+        footer: data.trackUrl ? {
+          type: "box",
+          layout: "vertical",
+          contents: [{
+            type: "button",
+            style: "primary",
+            color: "#06C755",
+            action: { type: "uri", label: "ตรวจสอบไทม์ไลน์ฉบับเต็ม", uri: data.trackUrl }
+          }]
+        } : undefined
+      }
+    }]
+  };
+
+  UrlFetchApp.fetch("https://api.line.me/v2/bot/message/push", {
+    method: "post",
+    contentType: "application/json",
+    headers: { "Authorization": "Bearer " + LINE_CHANNEL_ACCESS_TOKEN },
+    payload: JSON.stringify(flexPayload),
+    muteHttpExceptions: true
+  });
+}
+
+function replyLineText(replyToken, text) {
+  UrlFetchApp.fetch("https://api.line.me/v2/bot/message/reply", {
+    method: "post",
+    contentType: "application/json",
+    headers: { "Authorization": "Bearer " + LINE_CHANNEL_ACCESS_TOKEN },
+    payload: JSON.stringify({
+      replyToken: replyToken,
+      messages: [{ type: "text", text: text }]
+    }),
+    muteHttpExceptions: true
+  });
+}
+
+function bindLineUserIdToSupabase(userId, keyword) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  var res = UrlFetchApp.fetch(SUPABASE_URL + "/rest/v1/pp_system_store?id=eq.buayai_main&select=payload", {
+    method: "get",
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
+    muteHttpExceptions: true
+  });
+  var rows = JSON.parse(res.getContentText() || "[]");
+  if (!rows.length || !rows[0].payload || !Array.isArray(rows[0].payload.requests)) return null;
+
+  var payload = rows[0].payload;
+  var matched = null;
+  for (var i = 0; i < payload.requests.length; i++) {
+    var r = payload.requests[i];
+    if ((r.secretCode || "").toUpperCase() === keyword || (r.requestNo || "").toUpperCase() === keyword || (r.taxId || "") === keyword) {
+      r.lineId = userId;
+      r.lineOptIn = true;
+      matched = r;
+      break;
+    }
+  }
+  if (matched) {
+    UrlFetchApp.fetch(SUPABASE_URL + "/rest/v1/pp_system_store?id=eq.buayai_main", {
+      method: "patch",
+      contentType: "application/json",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Prefer": "return=minimal"
+      },
+      payload: JSON.stringify({ payload: payload, updated_at: new Date().toISOString() }),
+      muteHttpExceptions: true
+    });
+  }
+  return matched;
+}
+
+function findLineUserIdInSupabase(secretCode, requestNo, phone) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return "";
+  var res = UrlFetchApp.fetch(SUPABASE_URL + "/rest/v1/pp_system_store?id=eq.buayai_main&select=payload", {
+    method: "get",
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
+    muteHttpExceptions: true
+  });
+  var rows = JSON.parse(res.getContentText() || "[]");
+  if (!rows.length || !rows[0].payload || !Array.isArray(rows[0].payload.requests)) return "";
+  var reqs = rows[0].payload.requests;
+  for (var i = 0; i < reqs.length; i++) {
+    var r = reqs[i];
+    if ((secretCode && r.secretCode === secretCode) || (requestNo && r.requestNo === requestNo)) {
+      if (r.lineId && /^U[0-9a-fA-F]{32}$/.test(r.lineId)) return r.lineId;
+    }
+  }
+  return "";
+}
+
+function jsonOk(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      copyTextToClipboard(code, 'คัดลอกสคริปต์ LINE Messaging API สำหรับ Google Apps Script เรียบร้อยแล้ว');
+    }
+
+    function testSendLineOa() {
+      const webhookUrl = (document.getElementById('cfgLineWebhookUrl')?.value || appState.lineSettings?.webhookUrl || '').trim();
+      if (!webhookUrl) {
+        showToast('กรุณาวาง Google Apps Script Web App URL ก่อนกดทดสอบส่ง LINE', 'error');
+        return;
+      }
+      if (!appState.lineSettings) appState.lineSettings = {};
+      appState.lineSettings.webhookUrl = webhookUrl;
+
+      const sampleReq = (appState.requests || [])[0] || {
+        id: 'TEST-LINE',
+        requestNo: 'PP-2569-TEST',
+        secretCode: 'BY-TEST-9999',
+        token: 'test',
+        taxpayerName: 'ทดสอบระบบแจ้งเตือน LINE OA',
+        phone: '044-461-782',
+        lineId: '044-461-782',
+        submittedDate: getActiveTodayIso(),
+        formType: 'ภ.พ.01'
+      };
+
+      queueLineNotification(
+        sampleReq,
+        'ทดสอบการเชื่อมต่อ LINE Messaging API สำเร็จ',
+        'ระบบ Tracking System PP (สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่) พร้อมส่งข้อความแจ้งเตือนผ่าน LINE OA อัตโนมัติแล้ว'
+      );
+      saveState();
+      renderLineView();
+      showToast('ส่งคำสั่งทดสอบไปยัง LINE Messaging API Webhook เรียบร้อยแล้ว', 'success');
+    }
+
+    function copyLineOutboxText(lineLogId) {
+      const ln = (appState.lineOutbox || []).find(x => x.id === lineLogId);
+      if (!ln) return;
+      const cfg = appState.lineSettings || {};
+      const msg = `📢 แจ้งเตือนจาก ${cfg.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่'}\n` +
+        `คำร้องเลขที่: ${ln.requestNo}\n` +
+        `ผู้ยื่นคำร้อง: ${ln.recipientLabel}\n` +
+        `สถานะ: ${ln.statusTitle}\n` +
+        `รายละเอียด: ${ln.messageText}\n` +
+        `รหัสสำหรับติดตามผล: ${ln.secretCode || '-'}`;
+      copyTextToClipboard(msg, 'คัดลอกข้อความแจ้งเตือนสำหรับวางส่งใน LINE OA เรียบร้อยแล้ว');
+    }
+
     function renderLineView() {
       const cfg = appState.lineSettings || {};
       const isAdmin = currentUser && currentUser.role === 'Admin';
+      const webhookUrl = (cfg.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL || '').trim();
 
       document.getElementById('lineOaDisplayNamePreview').textContent = cfg.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
       document.getElementById('lineOaBasicIdPreview').textContent = `${cfg.oaId || '@rd-buayai'} • LINE Official Account`;
@@ -5174,7 +5950,18 @@
       document.getElementById('cfgLineOaName').value = cfg.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
       document.getElementById('cfgLineOaId').value = cfg.oaId || '@rd-buayai';
       document.getElementById('cfgLineAddFriendUrl').value = cfg.addFriendUrl || 'https://line.me/R/ti/p/@rd-buayai';
-      document.getElementById('cfgLineWebhookUrl').value = cfg.webhookUrl || '';
+      document.getElementById('cfgLineWebhookUrl').value = webhookUrl;
+
+      const autoBadge = document.getElementById('lineAutoDispatchBadge');
+      if (autoBadge) {
+        if (webhookUrl) {
+          autoBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold';
+          autoBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[#06C755] mr-1"></i>เชื่อมต่อส่ง LINE Messaging API อัตโนมัติแล้ว';
+        } else {
+          autoBadge.className = 'px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-heading text-[11px] font-semibold';
+          autoBadge.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i>รอใส่ Web App URL เพื่อส่งเข้า LINE อัตโนมัติ';
+        }
+      }
 
       document.getElementById('cfgLineOnCreate').checked = cfg.sendOnCreate !== false;
       document.getElementById('cfgLineOnStatusChange').checked = cfg.sendOnStatusChange !== false;
@@ -5213,9 +6000,13 @@
           </td>
           <td class="py-2.5 px-3">
             <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[10px] mr-1">${ln.requestNo}</span>
-            <span class="text-slate-700 font-medium">${ln.statusTitle}</span>
+            <span class="px-2 py-0.5 rounded ${ln.deliveryMode === 'ส่งอัตโนมัติเข้า LINE แล้ว' ? 'bg-blue-50 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-600'} font-heading text-[10px] mr-1">${ln.deliveryMode || 'บันทึกใน Outbox'}</span>
+            <div class="text-slate-700 font-medium mt-1">${ln.statusTitle}</div>
           </td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="copyLineOutboxText('${ln.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-[11px]" title="คัดลอกข้อความ">
+              <i class="fa-regular fa-copy"></i>
+            </button>
             <button type="button" onclick="openLinePreviewModal('${ln.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-heading text-[11px]">
               <i class="fa-brands fa-line text-[#06C755] mr-1"></i>ดูแชท LINE
             </button>
@@ -5344,12 +6135,10 @@
     function normalizeSupabaseProjectUrl(rawInput) {
       let val = (rawInput || '').trim().replace(/\/+$/, '');
       if (!val) return '';
-      // Auto-convert Supabase Dashboard URL (https://supabase.com/dashboard/project/<ref>) to API URL
       const dashMatch = val.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
       if (dashMatch && dashMatch[1]) {
         val = `https://${dashMatch[1]}.supabase.co`;
       }
-      // Strip any trailing API paths like /rest/v1
       const hostMatch = val.match(/^(https?:\/\/[^\/\s?#]+)/i);
       if (hostMatch && hostMatch[1]) {
         val = hostMatch[1];
@@ -6021,7 +6810,6 @@ grant all on table public.pp_system_store to anon, authenticated;`;
         }
       }
 
-      // Fallback when Apps Script URL is not yet connected: download JSON file so admin can upload to Google Drive
       downloadDatabaseBackupJson();
       showToast('ดาวน์โหลดไฟล์ .json แล้ว (สามารถอัปโหลดเก็บใน Google Drive ได้ทันที)', 'info');
     }
