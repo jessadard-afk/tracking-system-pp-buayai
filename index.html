@@ -3073,7 +3073,222 @@
         }
       }, 15000);
     }
-// ... existing code ... -->
+
+    // -----------------------------------------------------------------------
+    // Core UI Helpers (Toast, Modal, Log, Logo, Badges, Navigation & Table)
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colorMap = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-[#0B2545] text-white border-blue-800'
+      };
+      const iconMap = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-heading flex items-center gap-2 transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function recordSystemLog(category, detail) {
+      if (!Array.isArray(appState.systemLogs)) appState.systemLogs = [];
+      appState.systemLogs.unshift({
+        time: getCurrentThaiTimestamp(),
+        category,
+        actor: currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'ระบบ',
+        detail
+      });
+      if (appState.systemLogs.length > 300) {
+        appState.systemLogs = appState.systemLogs.slice(0, 300);
+      }
+    }
+
+    function buildSupabasePayload() {
+      const clone = JSON.parse(JSON.stringify(appState));
+      if (clone.supabaseConfig) {
+        delete clone.supabaseConfig.anonKey;
+      }
+      return clone;
+    }
+
+    function applySavedLogoAcrossSystem() {
+      const logoUrl = appState.reportLogoDataUrl || appState.googleDriveLogo?.directUrl || '';
+      const loginHolder = document.getElementById('loginOfficeLogoHolder');
+      if (loginHolder) {
+        if (logoUrl) {
+          loginHolder.innerHTML = `<img src="${logoUrl}" alt="Logo" class="w-full h-full object-contain bg-white p-0.5" onerror="this.parentElement.innerHTML='<span class=\\'tsp-logo-text font-heading font-extrabold text-xl tracking-wider select-none\\'>TSP</span>'" />`;
+        } else {
+          loginHolder.innerHTML = `<span class="tsp-logo-text font-heading font-extrabold text-xl tracking-wider select-none">TSP</span>`;
+        }
+      }
+      const adminPreview = document.getElementById('adminReportLogoPreview');
+      if (adminPreview) {
+        if (logoUrl) {
+          adminPreview.innerHTML = `<img src="${logoUrl}" alt="Logo" class="w-full h-full object-contain" />`;
+        } else {
+          adminPreview.innerHTML = `<span class="font-heading font-extrabold text-xl text-[#0B2545]">TSP</span>`;
+        }
+      }
+    }
+
+    function updateEmailOutboxBadge() {
+      const badge = document.getElementById('emailOutboxCountBadge');
+      if (badge) badge.textContent = String((appState.emailOutbox || []).length);
+    }
+
+    function updateLineOutboxBadge() {
+      const badge = document.getElementById('lineOutboxCountBadge');
+      if (badge) badge.textContent = String((appState.lineOutbox || []).length);
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'analytics', 'emails', 'line', 'admin'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab_${t}`);
+        const btn = document.getElementById(`tabBtn_${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          if (t === tabName) {
+            btn.classList.add('border-amber-400', 'text-amber-300', 'font-semibold');
+            btn.classList.remove('border-transparent', 'text-blue-200');
+          } else {
+            btn.classList.remove('border-amber-400', 'text-amber-300', 'font-semibold');
+            btn.classList.add('border-transparent', 'text-blue-200');
+          }
+        }
+      });
+
+      if (tabName === 'admin') {
+        const isAdmin = currentUser && currentUser.role === 'Admin';
+        document.getElementById('adminAccessDeniedBox')?.classList.toggle('hidden', isAdmin);
+        document.getElementById('adminContentBox')?.classList.toggle('hidden', !isAdmin);
+      }
+      if (tabName === 'dashboard') {
+        refreshDashboardKpis();
+        renderRequestsTable();
+      }
+    }
+
+    function setQuickFilter(filterKey) {
+      currentQuickFilter = filterKey;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        const active = btn.id === `qf_${filterKey}`;
+        btn.className = active
+          ? 'qf-btn px-3 py-1 rounded-lg bg-[#0B2545] text-white font-semibold transition'
+          : 'qf-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      renderRequestsTable();
+    }
+
+    function renderRequestsTable() {
+      const tbody = document.getElementById('requestsTableBody');
+      if (!tbody) return;
+      const formFilter = document.getElementById('filterFormType')?.value || 'ALL';
+      const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = (appState.requests || []).filter(r => {
+        const bucket = getNormalizedReportBucket(r);
+        const sla = evaluateRequestSLA(r);
+        if (currentQuickFilter === 'RECEIVED' && bucket !== 'PENDING_DISPATCH') return false;
+        if (currentQuickFilter === 'AT_PROVINCE' && bucket !== 'AT_PROVINCE') return false;
+        if (currentQuickFilter === 'PAUSED' && bucket !== 'PAUSED') return false;
+        if (currentQuickFilter === 'APPROVED_READY' && bucket !== 'APPROVED_DONE') return false;
+        if (currentQuickFilter === 'WARN_OVERDUE' && !sla.isUrgent) return false;
+        if (formFilter !== 'ALL' && r.formType !== formFilter) return false;
+        if (search) {
+          const hay = `${r.requestNo} ${r.secretCode} ${r.taxpayerName} ${r.taxId} ${r.phone} ${r.formPurpose}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">ไม่พบรายการคำร้องที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const meta = STATUS_META[r.status] || { label: r.status, icon: 'fa-circle-info', badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' };
+        const sla = evaluateRequestSLA(r);
+        const formIcon = FORM_TYPE_ICONS[r.formType] || 'fa-file-lines';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3">
+              <div class="font-heading font-bold text-[#0B2545]">${r.requestNo}</div>
+              <div class="font-mono text-[10px] text-amber-800">${r.secretCode}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div>${formatThaiDate(r.submittedDate)}</div>
+              <div class="text-[10px] text-slate-500">ครบกำหนด: ${formatThaiDate(sla.effectiveDueDate)}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-heading font-semibold text-[#0B2545]"><i class="fa-solid ${formIcon} text-amber-600 mr-1"></i>${r.formType}</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[180px]" title="${r.formPurpose || ''}">${r.formPurpose || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-800">${r.taxpayerName}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${r.taxId} • ${r.phone || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-heading ${meta.badgeClass}">
+                <i class="fa-solid ${meta.icon}"></i><span>${meta.label}</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-heading ${sla.slaBadgeClass}">
+                ${sla.slaLabel}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openDetailModal('${r.id}')" class="px-3 py-1 rounded-lg bg-[#0B2545] hover:bg-[#13315C] text-white font-heading text-[11px] transition">
+                <i class="fa-solid fa-eye mr-1"></i>จัดการ
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function refreshAllViews() {
+      refreshDashboardKpis();
+      renderRequestsTable();
+      updateEmailOutboxBadge();
+      updateLineOutboxBadge();
+      applyDemoLoginVisibility();
+    }
+
+    function handleQrCodeAutoOpenFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('track') || params.get('code');
+        if (code) {
+          const input = document.getElementById('landingSecretInput');
+          if (input) input.value = code.toUpperCase();
+        }
+      } catch (e) {}
+    }
+
     window.onload = async function () {
       updateHeaderDateDisplay();
       applySavedLogoAcrossSystem();
@@ -3096,4 +3311,7 @@
       } catch (e) {}
 
       handleQrCodeAutoOpenFromUrl();
-// ... existing code ... -->
+    };
+  </script>
+</body>
+</html>
