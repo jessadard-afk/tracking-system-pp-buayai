@@ -3441,7 +3441,6 @@
       const willOpen = panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !willOpen);
       if (!willOpen) return;
-
       const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
       if (!req) return;
       document.getElementById('editReqFormType').value = req.formType || 'ภ.พ.01';
@@ -3533,7 +3532,7 @@
       showToast('บันทึกการแก้ไขข้อมูลคำร้องเรียบร้อยแล้ว', 'success');
     }
 
-    function handleUpdateRequestStatus() {
+    async function handleUpdateRequestStatus() {
       const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
       if (!req) return;
       const newStatus = document.getElementById('dmNextStatusSelect').value;
@@ -3594,7 +3593,7 @@
       );
       if (shouldSendLine) {
         const lineMsg = note ? `${statusDesc} — ${note}` : statusDesc;
-        dispatchLineOaNotification(req, statusDesc, lineMsg);
+        await dispatchLineOaNotification(req, statusDesc, lineMsg);
       }
 
       saveState();
@@ -3809,6 +3808,8 @@
       const dueDateText = formatThaiDate(sla.effectiveDueDate);
       const webhookUrl = (appState.lineSettings?.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL || '').trim();
       const targetTo = (req.lineId || req.phone || '').trim();
+      const trackBaseUrl = window.location.origin + window.location.pathname;
+      const trackUrl = `${trackBaseUrl}?track=${encodeURIComponent(req.secretCode || req.requestNo || '')}`;
       let deliveryMode = 'บันทึกใน Outbox';
 
       if (webhookUrl) {
@@ -3823,6 +3824,7 @@
               secretCode: req.secretCode || '',
               requestNo: req.requestNo || '',
               phone: req.phone || '',
+              trackUrl,
               senderName: appState.lineSettings?.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
               statusTitle: statusTitle || getStatusShortLabel(req.status),
               messageText: messageText || '-',
