@@ -2495,6 +2495,8 @@
     let currentEditChecklistItems = [];
     let supabaseClient = null;
     let isDrawingSig = false;
+    let supabaseAutoSyncTimer = null;
+    let isSupabaseSyncing = false;
 
     function normalizeAppState(rawState, persistentLogo = null) {
       const parsed = rawState && typeof rawState === 'object' ? rawState : {};
@@ -2958,31 +2960,6 @@
         'success'
       );
     }
-
-    function completeLogin(user) {
-      currentUser = user;
-      document.getElementById('headerUserName').textContent = user.fullName;
-      document.getElementById('headerUserRole').textContent = `${user.position || user.role} (${user.role}) • ${user.code}`;
-
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-
-      recordSystemLog('AUTH', `เข้าสู่ระบบสำเร็จ (Role: ${user.role})`);
-      saveState();
-      updateEmailOutboxBadge();
-      updateLineOutboxBadge();
-      switchTab('dashboard');
-      refreshAllViews();
-      syncToSupabaseBackground(true).then(() => {
-        if (currentUser) refreshAllViews();
-      });
-      showToast(`ยินดีต้อนรับ ${user.fullName} เข้าสู่ระบบ`, 'success');
-    }
-// ... existing code ... -->
-    let supabaseClient = null;
-    let isDrawingSig = false;
-    let supabaseAutoSyncTimer = null;
-    let isSupabaseSyncing = false;
 
     function completeLogin(user, isRestore = false) {
       currentUser = user;
