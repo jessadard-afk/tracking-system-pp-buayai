@@ -3584,6 +3584,19 @@
       });
 
       recordSystemLog('REQUEST_AUDIT', `อัปเดตสถานะ ${req.requestNo} เป็น ${getStatusShortLabel(newStatus)}`);
+
+      // ส่งแจ้งเตือน LINE OA อัตโนมัติตามเงื่อนไขที่ตั้งค่าไว้
+      const ls = appState.lineSettings || {};
+      const shouldSendLine = req.lineOptIn !== false && (
+        (newStatus === 'PAUSED_MISSING_DOC' && ls.sendOnMissingDoc !== false) ||
+        (newStatus === 'APPROVED_READY' && ls.sendOnApproved !== false) ||
+        (ls.sendOnStatusChange !== false)
+      );
+      if (shouldSendLine) {
+        const lineMsg = note ? `${statusDesc} — ${note}` : statusDesc;
+        dispatchLineOaNotification(req, statusDesc, lineMsg);
+      }
+
       saveState();
       refreshAllViews();
       openDetailModal(req.id);
@@ -3770,11 +3783,75 @@
 
       appState.requests.unshift(newReq);
       recordSystemLog('REQUEST_AUDIT', `รับคำร้องใหม่ ${newReq.requestNo} (${newReq.taxpayerName})`);
+
+      // ส่งแจ้งเตือน LINE OA ยืนยันเมื่อรับคำร้องใหม่
+      if (newReq.lineOptIn !== false && appState.lineSettings?.sendOnCreate !== false) {
+        dispatchLineOaNotification(
+          newReq,
+          'ยืนยันการรับคำร้องใหม่',
+          `สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ ได้รับคำร้อง ${newReq.formType} (${newReq.formPurpose}) เรียบร้อยแล้ว`
+        );
+      }
+
       saveState();
       closeModal('newRequestModal');
       refreshAllViews();
       openDetailModal(newReq.id);
       showToast(`บันทึกคำร้อง ${newReq.requestNo} สำเร็จ!`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // LINE OA Notification Dispatcher
+    // -----------------------------------------------------------------------
+    async function dispatchLineOaNotification(req, statusTitle, messageText) {
+      if (!req) return;
+      const sla = evaluateRequestSLA(req);
+      const dueDateText = formatThaiDate(sla.effectiveDueDate);
+      const webhookUrl = (appState.lineSettings?.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL || '').trim();
+      const targetTo = (req.lineId || req.phone || '').trim();
+      let deliveryMode = 'บันทึกใน Outbox';
+
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({
+              action: 'pushLine',
+              to: targetTo,
+              secretCode: req.secretCode || '',
+              requestNo: req.requestNo || '',
+              phone: req.phone || '',
+              senderName: appState.lineSettings?.oaName || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
+              statusTitle: statusTitle || getStatusShortLabel(req.status),
+              messageText: messageText || '-',
+              dueDateText
+            })
+          });
+          deliveryMode = 'ส่งคำสั่งไปยัง LINE OA แล้ว';
+        } catch (err) {
+          deliveryMode = 'บันทึกใน Outbox (เชื่อมต่อไม่ได้)';
+        }
+      }
+
+      appState.lineOutbox = appState.lineOutbox || [];
+      appState.lineOutbox.unshift({
+        id: 'LN-' + Date.now(),
+        time: getCurrentThaiTimestamp(),
+        toLineId: targetTo || '-',
+        recipientLabel: req.taxpayerName || '-',
+        requestNo: req.requestNo || '-',
+        secretCode: req.secretCode || '-',
+        dueDateText,
+        deliveryMode,
+        statusTitle: statusTitle || getStatusShortLabel(req.status),
+        messageText: messageText || '-'
+      });
+      if (appState.lineOutbox.length > 200) {
+        appState.lineOutbox = appState.lineOutbox.slice(0, 200);
+      }
+      updateLineOutboxBadge();
     }
 
     // -----------------------------------------------------------------------
@@ -4056,8 +4133,183 @@
     function printGeccReportA4() { printMonthlyReportA4(); }
     function exportGeccStatsCsv() { exportCsvReport(); }
     function exportDetailedStageDurationCsv() { exportCsvReport(); }
-    function printA4Receipt() { printMonthlyReportA4(); }
-    function printA4HandoverCertificate() { printMonthlyReportA4(); }
+
+    function printA4Receipt() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      const sheet = document.getElementById('a4PaperSheet');
+      const titleEl = document.getElementById('a4PreviewTitle');
+      if (!req || !sheet) {
+        showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์ใบรับ', 'error');
+        return;
+      }
+
+      const sla = evaluateRequestSLA(req);
+      const logoUrl = appState.reportLogoDataUrl || appState.googleDriveLogo?.directUrl || '';
+      const logoHtml = logoUrl
+        ? `<img src="${logoUrl}" alt="Logo" class="w-16 h-16 object-contain mx-auto mb-1" />`
+        : `<div class="w-14 h-14 rounded-xl bg-[#0B2545] text-amber-300 font-heading font-extrabold text-xl flex items-center justify-center mx-auto mb-1">TSP</div>`;
+
+      const checklistHtml = (req.submittedDocsChecklist && req.submittedDocsChecklist.length)
+        ? req.submittedDocsChecklist.map((item, idx) => `<li class="py-0.5">${idx + 1}. ${escapeHtml(item)}</li>`).join('')
+        : '<li class="text-slate-500">ไม่มีรายการเอกสารประกอบเพิ่มเติม</li>';
+
+      const trackBaseUrl = window.location.origin + window.location.pathname;
+      const trackUrl = `${trackBaseUrl}?track=${encodeURIComponent(req.secretCode || req.requestNo || '')}`;
+      const officerName = currentUser ? `${currentUser.fullName}` : 'เจ้าพนักงานสรรพากร';
+      const officerPos = currentUser ? `${currentUser.position || currentUser.role}` : '';
+
+      if (titleEl) titleEl.textContent = `ใบรับคำร้อง ${req.requestNo} (ขนาดมาตรฐาน A4)`;
+
+      sheet.innerHTML = `
+        <div class="text-black text-[13px] leading-relaxed space-y-4">
+          <!-- Header -->
+          <div class="flex items-start justify-between border-b-2 border-black pb-3 gap-4">
+            <div class="flex items-center gap-3">
+              ${logoHtml}
+              <div>
+                <div class="font-heading font-bold text-lg text-[#0B2545]">ใบรับคำร้องทางภาษี</div>
+                <div class="font-heading font-semibold text-sm">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ กรมสรรพากร</div>
+                <div class="text-[11px] text-slate-600">โทร. 044-461-782 (ในวันและเวลาราชการ)</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] text-slate-600">เลขที่คำร้อง</div>
+              <div class="font-heading font-bold text-base text-[#0B2545]">${escapeHtml(req.requestNo)}</div>
+              <div class="text-[11px] mt-1">วันที่รับเรื่อง: <strong>${formatThaiDate(req.submittedDate, true)}</strong></div>
+            </div>
+          </div>
+
+          <!-- Taxpayer & Request Info -->
+          <div class="border border-black rounded p-3 space-y-1.5">
+            <div class="font-heading font-bold text-sm border-b border-slate-300 pb-1 mb-1">1. ข้อมูลผู้ยื่นคำร้องและประเภทแบบ</div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+              <div><strong>ชื่อผู้ประกอบการ / บริษัท:</strong> ${escapeHtml(req.taxpayerName)}</div>
+              <div><strong>เลขประจำตัวผู้เสียภาษี:</strong> <span class="font-mono">${escapeHtml(req.taxId || '-')}</span></div>
+              <div><strong>ประเภทแบบคำร้อง:</strong> ${escapeHtml(req.formType)}</div>
+              <div><strong>เบอร์โทรศัพท์ติดต่อ:</strong> ${escapeHtml(req.phone || '-')}</div>
+              <div class="col-span-2"><strong>วัตถุประสงค์การยื่นคำร้อง:</strong> ${escapeHtml(req.formPurpose || '-')}</div>
+              <div><strong>กำหนดแล้วเสร็จ (SLA):</strong> <strong>${formatThaiDate(sla.effectiveDueDate, true)}</strong> (${sla.slaDays} วันทำการ)</div>
+              <div><strong>อีเมล:</strong> ${escapeHtml(req.email || '-')}</div>
+            </div>
+          </div>
+
+          <!-- Document Checklist -->
+          <div class="border border-black rounded p-3 space-y-1.5">
+            <div class="font-heading font-bold text-sm border-b border-slate-300 pb-1 mb-1">2. รายการเอกสารประกอบที่ได้รับ (${(req.submittedDocsChecklist || []).length} รายการ)</div>
+            <ul class="text-xs space-y-0.5 pl-1">
+              ${checklistHtml}
+            </ul>
+          </div>
+
+          <!-- QR Code & Tracking Code Box -->
+          <div class="border-2 border-dashed border-[#0B2545] rounded-lg p-3.5 flex items-center justify-between gap-4 bg-slate-50/70">
+            <div class="space-y-1 text-xs">
+              <div class="font-heading font-bold text-sm text-[#0B2545]">ช่องทางตรวจสอบสถานะคำร้องออนไลน์ (24 ชั่วโมง)</div>
+              <p class="text-[11px] text-slate-700">สแกน QR Code ด้านขวา หรือนำรหัสติดตามผลไปกรอกในหน้าแรกของระบบ Tracking System PP</p>
+              <div class="pt-1 flex items-center gap-2">
+                <span class="text-[11px] font-semibold">รหัสสำหรับติดตามผล:</span>
+                <span class="font-mono font-bold text-base px-2.5 py-0.5 bg-amber-100 border border-amber-400 rounded text-[#0B2545]">${escapeHtml(req.secretCode)}</span>
+              </div>
+              <div class="text-[10px] text-slate-500">หมายเหตุ: ท่านสามารถเพิ่มเพื่อน LINE OA <strong>${escapeHtml(appState.lineSettings?.oaId || '@rd-buayai')}</strong> แล้วพิมพ์ส่งรหัสติดตามผลนี้เพื่อรับแจ้งเตือนอัตโนมัติ</div>
+            </div>
+            <div class="text-center shrink-0">
+              <div id="a4ReceiptQrBox" class="p-1.5 bg-white border border-slate-300 rounded inline-block"></div>
+              <div class="text-[9px] text-slate-500 mt-0.5">สแกนตรวจสอบสถานะ</div>
+            </div>
+          </div>
+
+          <!-- Signatures -->
+          <div class="grid grid-cols-2 gap-8 pt-8 text-center text-xs">
+            <div class="space-y-1">
+              <div>ลงชื่อ ............................................................ ผู้ยื่นคำร้อง</div>
+              <div>( ${escapeHtml(req.taxpayerName)} )</div>
+              <div class="text-[11px] text-slate-500">วันที่ ${formatThaiDate(req.submittedDate, true)}</div>
+            </div>
+            <div class="space-y-1">
+              <div>ลงชื่อ ............................................................ เจ้าหน้าที่ผู้รับเรื่อง</div>
+              <div>( ${escapeHtml(officerName)} )</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(officerPos)}</div>
+            </div>
+          </div>
+        </div>`;
+
+      activePdfFilename = `ใบรับคำร้อง_${req.requestNo}.pdf`;
+      activePdfOrientation = 'portrait';
+      openModal('a4PreviewModal');
+
+      setTimeout(() => {
+        const qrBox = document.getElementById('a4ReceiptQrBox');
+        if (qrBox && window.QRCode) {
+          qrBox.innerHTML = '';
+          new QRCode(qrBox, {
+            text: trackUrl,
+            width: 88,
+            height: 88,
+            colorDark: '#0B2545',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }, 60);
+    }
+
+    function printA4HandoverCertificate() {
+      const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
+      const sheet = document.getElementById('a4PaperSheet');
+      const titleEl = document.getElementById('a4PreviewTitle');
+      if (!req || !sheet) {
+        showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์หลักฐานส่งมอบ', 'error');
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = `หลักฐานการส่งมอบเอกสาร ${req.requestNo} (ขนาดมาตรฐาน A4)`;
+      const sigHtml = req.signatureData
+        ? `<img src="${req.signatureData}" alt="Signature" class="h-14 mx-auto border-b border-slate-400" />`
+        : `<div class="h-10"></div>`;
+
+      sheet.innerHTML = `
+        <div class="text-black text-[13px] leading-relaxed space-y-5">
+          <div class="text-center border-b-2 border-black pb-3">
+            <div class="font-heading font-bold text-lg text-[#0B2545]">ใบสำคัญรับ / หลักฐานการส่งมอบเอกสาร</div>
+            <div class="font-heading font-semibold text-sm">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ กรมสรรพากร</div>
+          </div>
+
+          <div class="border border-black rounded p-4 space-y-2 text-xs">
+            <div><strong>เลขที่คำร้อง:</strong> ${escapeHtml(req.requestNo)} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>ประเภทแบบ:</strong> ${escapeHtml(req.formType)} (${escapeHtml(req.formPurpose || '-')})</div>
+            <div><strong>ชื่อผู้ประกอบการ:</strong> ${escapeHtml(req.taxpayerName)}</div>
+            <div><strong>เลขประจำตัวผู้เสียภาษี:</strong> <span class="font-mono">${escapeHtml(req.taxId || '-')}</span></div>
+            <div><strong>วันที่ยื่นคำร้อง:</strong> ${formatThaiDate(req.submittedDate, true)}</div>
+            <div><strong>วันที่อนุมัติ (สท.นครราชสีมา 1):</strong> ${formatThaiDate(req.provinceApprovedDate, true)}</div>
+            <div><strong>วันที่ส่งมอบเอกสาร / ปิดงาน:</strong> <strong>${formatThaiDate(req.pickupDate, true)}</strong></div>
+            <div><strong>ประเภทผู้รับเอกสาร:</strong> ${escapeHtml(req.receiverType || '-')}</div>
+            <div><strong>ชื่อผู้รับเอกสาร:</strong> ${escapeHtml(req.receiverName || '-')}</div>
+          </div>
+
+          <div class="text-xs text-slate-700 px-2">
+            ข้าพเจ้าขอรับรองว่าได้รับเอกสารทางภาษีตามคำร้องข้างต้นเรียบร้อยครบถ้วนแล้ว
+          </div>
+
+          <div class="grid grid-cols-2 gap-8 pt-6 text-center text-xs">
+            <div class="space-y-1">
+              ${sigHtml}
+              <div>ลงชื่อ ............................................................ ผู้รับเอกสาร</div>
+              <div>( ${escapeHtml(req.receiverName || '........................................')} )</div>
+              <div class="text-[11px] text-slate-500">วันที่ ${formatThaiDate(req.pickupDate, true)}</div>
+            </div>
+            <div class="space-y-1">
+              <div class="h-14"></div>
+              <div>ลงชื่อ ............................................................ เจ้าหน้าที่ผู้ส่งมอบ</div>
+              <div>( ${escapeHtml(currentUser ? currentUser.fullName : '........................................')} )</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(currentUser ? (currentUser.position || currentUser.role) : '')}</div>
+            </div>
+          </div>
+        </div>`;
+
+      activePdfFilename = `หลักฐานส่งมอบ_${req.requestNo}.pdf`;
+      activePdfOrientation = 'portrait';
+      openModal('a4PreviewModal');
+    }
+
     function triggerDirectPrint() { window.print(); }
     function triggerPopupPrint() { window.print(); }
     function downloadA4Pdf() {
