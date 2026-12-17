@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracking System PP • สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</title>
+  <title>Buayai VAT Tracking System • ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม</title>
   <!-- Google Fonts: Prompt & Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +42,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
-    /* TSP Logo Metallic Shimmer Effect */
     @keyframes tspShimmer {
       0% { transform: translateX(-140%) skewX(-25deg); }
       55%, 100% { transform: translateX(240%) skewX(-25deg); }
@@ -70,12 +69,10 @@
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
     }
-    /* Disable moving shimmer animation on Login screen */
     #loginScreen .tsp-logo-badge::after {
       display: none !important;
       animation: none !important;
     }
-    /* Glowing hover & focus effect on Login inputs */
     .login-input-glow {
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
     }
@@ -89,7 +86,6 @@
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.55), 0 0 0 3px rgba(251, 191, 36, 0.22);
       background-color: #FFFFFF;
     }
-    /* Multi-Page Report Pagination Rules (Screen Preview, Print & PDF) */
     .a4-report-doc table {
       page-break-inside: auto;
       break-inside: auto;
@@ -105,7 +101,6 @@
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    /* Print Styles: Multi-Page A4 Flow (No Page-1 Fixed Clipping) */
     @media print {
       html, body {
         background: #FFFFFF !important;
@@ -178,16 +173,16 @@
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-heading text-[11px] font-semibold">
                 RD Smart Track • กรมสรรพากร
               </span>
-              <h1 class="font-heading text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Tracking System PP</h1>
-              <p class="text-xs text-blue-200">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</p>
+              <h1 class="font-heading text-lg sm:text-xl font-bold tracking-tight mt-0.5">Buayai VAT Tracking System</h1>
+              <p class="text-xs text-blue-200">ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม • สาขาบัวใหญ่</p>
             </div>
           </div>
 
           <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-            ระบบติดตามความคืบหน้าการยื่นคำร้องทางภาษี (<strong>ภ.พ.01, ภ.พ.08, ภ.พ.09</strong>) พร้อมระบบคำนวณวันทำการราชการ แจ้งเตือนเร่งรัดอัตโนมัติ และตรวจสอบสถานะสำหรับผู้เสียภาษีตลอด 24 ชั่วโมง
+            ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม (<strong>ภ.พ.01, ภ.พ.08, ภ.พ.09</strong>) พร้อมระบบคำนวณวันทำการราชการ แจ้งเตือนเร่งรัดอัตโนมัติ และตรวจสอบสถานะสำหรับผู้เสียภาษีตลอด 24 ชั่วโมง
           </p>
 
-          <!-- Parcel-Style Secret Code Lookup Card for Taxpayers (Static / No Moving Effects) -->
+          <!-- Parcel-Style Secret Code Lookup Card for Taxpayers -->
           <div class="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 space-y-3 shadow-inner">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-heading font-bold text-sm text-amber-300 flex items-center gap-2">
@@ -301,37 +296,33 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-heading font-bold text-base sm:text-lg tracking-tight">Tracking System PP</span>
+              <span class="font-heading font-bold text-sm sm:text-base tracking-tight">Buayai VAT Tracking System</span>
               <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-blue-100">
                 <span id="sbStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                 <span id="sbStatusText">Local Mode</span>
               </span>
             </div>
-            <p class="text-[11px] text-blue-200">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • กรมสรรพากร</p>
+            <p class="text-[11px] text-blue-200">ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม • สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</p>
           </div>
         </div>
 
         <!-- Right Controls -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <!-- Simulated vs Live Date Toggle -->
           <button type="button" onclick="toggleDateMode()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 transition" title="คลิกเพื่อสลับวันที่จำลองกับวันที่ปัจจุบันจริง">
             <i class="fa-regular fa-calendar-check text-amber-300"></i>
             <span id="headerDateText">15 ธ.ค. 2569 (จำลอง)</span>
           </button>
 
-          <!-- Manual Cloud Sync Refresh -->
           <button type="button" onclick="refreshFromSupabaseNow()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-heading font-semibold flex items-center gap-1.5 transition" title="ดึงข้อมูลล่าสุดจาก Supabase ทันที">
             <i id="headerSyncIcon" class="fa-solid fa-arrows-rotate text-emerald-300"></i>
             <span class="hidden md:inline">รีเฟรชข้อมูล</span>
           </button>
 
-          <!-- Public Taxpayer QR Simulator -->
           <button type="button" onclick="openPublicPortalModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B2545] font-heading font-bold shadow flex items-center gap-1.5 transition">
             <i class="fa-solid fa-qrcode"></i>
             <span>หน้าจอผู้เสียภาษี (QR)</span>
           </button>
 
-          <!-- User Profile & Logout -->
           <div class="flex items-center gap-2 pl-2 border-l border-white/15">
             <div class="text-right hidden sm:block">
               <div id="headerUserName" class="font-heading font-semibold text-xs text-white">-</div>
@@ -369,12 +360,8 @@
     <!-- Main Content Area -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- ================================================================= -->
-      <!-- TAB 1: DASHBOARD & REQUESTS TRACKING                              -->
-      <!-- ================================================================= -->
+      <!-- TAB 1: DASHBOARD & REQUESTS TRACKING -->
       <div id="tab_dashboard" class="space-y-5">
-
-        <!-- Urgent Red Alert Banner for Near-Due & Overdue SLA -->
         <div id="urgentSlaBanner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-700 text-white shadow-lg border border-red-400 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -390,7 +377,6 @@
           </button>
         </div>
 
-        <!-- 6 KPI Summary Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div onclick="setQuickFilter('ALL')" class="cursor-pointer p-4 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-[#0B2545] transition">
             <div class="flex items-center justify-between text-slate-500 text-xs font-heading">
@@ -447,7 +433,6 @@
           </div>
         </div>
 
-        <!-- Requests Filter & Action Toolbar -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5 text-xs font-heading">
@@ -481,7 +466,6 @@
             </div>
           </div>
 
-          <!-- Requests Table -->
           <div class="overflow-x-auto border border-slate-100 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -501,9 +485,7 @@
         </div>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- TAB 2: MONTHLY PERFORMANCE REPORT BY FORM TYPE & SATISFACTION     -->
-      <!-- ================================================================= -->
+      <!-- TAB 2: MONTHLY PERFORMANCE REPORT BY FORM TYPE & SATISFACTION -->
       <div id="tab_analytics" class="hidden space-y-5">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -537,7 +519,6 @@
             </div>
           </div>
 
-          <!-- Summary Table by Form Type -->
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-[11px]">
               <thead>
@@ -560,7 +541,6 @@
           </div>
         </div>
 
-        <!-- Itemized Monthly List -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-heading font-bold text-[13px] text-[#0B2545]">
@@ -591,7 +571,6 @@
           </div>
         </div>
 
-        <!-- Bottleneck & Satisfaction Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-gauge-high text-indigo-600 mr-1.5"></i>วิเคราะห์ระยะเวลาเฉลี่ยแยกตามขั้นตอน</h3>
@@ -616,7 +595,6 @@
           </div>
         </div>
 
-        <!-- Separate Report: Detailed Per-Request Stage Duration Report (Landscape A4 PDF) -->
         <div class="bg-white p-5 rounded-2xl border-2 border-indigo-100 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
             <div>
@@ -671,9 +649,7 @@
         </div>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- TAB 3: EMAIL NOTIFICATIONS & AUTOMATIC GMAIL DISPATCH             -->
-      <!-- ================================================================= -->
+      <!-- TAB 3: EMAIL NOTIFICATIONS & AUTOMATIC GMAIL DISPATCH -->
       <div id="tab_emails" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
           <div class="border-b border-slate-100 pb-2.5 flex items-start justify-between gap-2">
@@ -688,14 +664,12 @@
             </span>
           </div>
 
-          <!-- Admin-Only Lock Notice -->
           <div id="emailSettingsLockedNotice" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-start gap-2">
             <i class="fa-solid fa-lock mt-0.5 text-rose-600"></i>
             <span>สงวนสิทธิ์การแก้ไขตั้งค่าอีเมลเฉพาะ <strong>ผู้ดูแลระบบ (Admin)</strong> เท่านั้น</span>
           </div>
 
           <div id="emailSettingsControls" class="space-y-3 text-xs">
-            <!-- Office Gmail Sender Card -->
             <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-[#0B2545] text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
                 <i class="fa-solid fa-envelope text-base"></i>
@@ -751,7 +725,6 @@
         </div>
 
         <div class="lg:col-span-8 space-y-5">
-          <!-- Compose & Edit Email Template Before Sending -->
           <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div>
@@ -816,7 +789,6 @@
             </div>
           </div>
 
-          <!-- Email Outbox Log -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -844,9 +816,7 @@
         </div>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- TAB 4: LINE OA NOTIFICATIONS & FLEX MESSAGE OUTBOX LOG            -->
-      <!-- ================================================================= -->
+      <!-- TAB 4: LINE OA NOTIFICATIONS & FLEX MESSAGE OUTBOX LOG -->
       <div id="tab_line" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
           <div class="border-b border-slate-100 pb-2.5 flex items-start justify-between gap-2">
@@ -951,11 +921,8 @@
         </div>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- TAB 5: ADMIN PANEL (USER MANAGEMENT, LOCKED SETTINGS & LOGS)      -->
-      <!-- ================================================================= -->
+      <!-- TAB 5: ADMIN PANEL -->
       <div id="tab_admin" class="hidden space-y-5">
-        <!-- Role Restriction Notice (for Officer & Supervisor) -->
         <div id="adminAccessDeniedBox" class="hidden p-8 rounded-2xl bg-white border border-rose-200 shadow-sm text-center space-y-2">
           <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-xl">
             <i class="fa-solid fa-lock"></i>
@@ -965,7 +932,6 @@
         </div>
 
         <div id="adminContentBox" class="space-y-5">
-          <!-- Section A: User Management (Admin Only) -->
           <div id="adminUserMgmtSection" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
@@ -975,7 +941,6 @@
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">เพิ่มบัญชีเจ้าพนักงานใหม่ กำหนดตำแหน่ง ระบุบทบาทหน้าที่ รีเซ็ตรหัสผ่าน หรือระงับสิทธิ์ชั่วคราว</p>
               </div>
-              <!-- Toggle Switch for 1-Click Demo Login on Login Screen -->
               <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none hover:border-amber-400 transition">
                 <div class="text-right">
                   <div class="font-heading font-bold text-xs text-[#0B2545]">ระบบ 1-Click Demo Login</div>
@@ -986,7 +951,6 @@
               </label>
             </div>
 
-            <!-- Datalist for Standard Revenue Department Positions -->
             <datalist id="positionSuggestions">
               <option value="สรรพากรอำเภอ"></option>
               <option value="เจ้าพนักงานสรรพากรชำนาญงาน"></option>
@@ -996,7 +960,6 @@
               <option value="เจ้าพนักงานธุรการ"></option>
             </datalist>
 
-            <!-- Create New Officer User Form -->
             <form onsubmit="handleCreateUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs items-end">
               <div>
                 <label class="block font-heading font-semibold text-slate-700 mb-1">รหัสเจ้าพนักงาน *</label>
@@ -1030,7 +993,6 @@
               </div>
             </form>
 
-            <!-- Users Table -->
             <div class="overflow-x-auto border border-slate-100 rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -1049,7 +1011,6 @@
             </div>
           </div>
 
-          <!-- Section B: Admin-Only System Settings & Report Logo (Google Drive Storage) -->
           <div class="space-y-5">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -1066,7 +1027,6 @@
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <!-- Preview Box -->
                 <div class="lg:col-span-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center text-center space-y-2">
                   <div id="adminReportLogoPreview" class="w-20 h-20 rounded-2xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden p-1.5 shadow-xs"></div>
                   <div id="adminLogoSourceText" class="text-[11px] font-heading font-semibold text-[#0B2545] truncate max-w-full">โลโก้มาตรฐานกรมสรรพากร</div>
@@ -1075,9 +1035,7 @@
                   </button>
                 </div>
 
-                <!-- Upload & Google Drive Link Controls -->
                 <div class="lg:col-span-8 space-y-3">
-                  <!-- Option 1: Upload File (Auto-save to Google Drive + Persistent Cache) -->
                   <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2">
                     <div class="font-heading font-bold text-[#0B2545] text-xs">
                       <i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1"></i>วิธีที่ 1: อัปโหลดไฟล์รูปภาพโลโก้ (บันทึกขึ้น Google Drive อัตโนมัติ)
@@ -1087,7 +1045,6 @@
                     </div>
                   </div>
 
-                  <!-- Option 2: Paste Google Drive File Link / File ID -->
                   <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
                     <div class="font-heading font-bold text-emerald-950 text-xs">
                       <i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>วิธีที่ 2: ระบุลิงก์ไฟล์จาก Google Drive หรือ File ID โดยตรง
@@ -1100,7 +1057,6 @@
                     </div>
                   </div>
 
-                  <!-- Google Drive Folder & Apps Script Endpoint Config -->
                   <details class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <summary class="cursor-pointer font-heading font-semibold text-slate-700 flex items-center justify-between">
                       <span><i class="fa-solid fa-folder-open text-amber-600 mr-1.5"></i>ตั้งค่าเชื่อมต่อโฟลเดอร์ Google Drive (สำหรับอัปโหลดไฟล์ตรง)</span>
@@ -1132,7 +1088,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <!-- Supabase Cloud Database Config -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                   <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i>เชื่อมต่อฐานข้อมูลกลาง Supabase</h3>
@@ -1165,7 +1120,6 @@
                 </div>
               </div>
 
-              <!-- SLA & Official Holidays Config -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                   <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-stopwatch text-amber-600 mr-1.5"></i>กำหนดกรอบเวลา SLA และวันหยุดราชการ</h3>
@@ -1196,7 +1150,6 @@
               </div>
             </div>
 
-            <!-- Master Document Checklist Editor -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <h3 class="font-heading font-bold text-sm text-[#0B2545]"><i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>ตั้งค่ารายการเอกสารประกอบมาตรฐานตามประเภทแบบคำร้อง</h3>
@@ -1217,7 +1170,6 @@
               </div>
             </div>
 
-            <!-- Database Backup & Restore (.json) + Production Reset -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
@@ -1240,7 +1192,6 @@
               </div>
             </div>
 
-            <!-- Inline Two-Step Confirmation Box for Restore (No browser confirm/alert) -->
             <div id="restoreBackupConfirmBox" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="space-y-0.5">
                 <div class="font-heading font-bold text-rose-900 flex items-center gap-1.5">
@@ -1259,7 +1210,6 @@
               </div>
             </div>
 
-            <!-- Production Reset Section (Admin Only with Password Verification) -->
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div>
                 <div class="font-heading font-bold text-rose-800 flex items-center gap-1.5">
@@ -1273,7 +1223,6 @@
               </button>
             </div>
 
-            <!-- Inline Password Confirmation Box for Production Reset -->
             <div id="resetProductionConfirmBox" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 space-y-3 text-xs">
               <div class="space-y-0.5">
                 <div class="font-heading font-bold text-rose-900 flex items-center gap-1.5">
@@ -1298,7 +1247,6 @@
               </div>
             </div>
 
-            <!-- Section C: Admin-Only Satisfaction Evaluation & Comments Table -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
@@ -1338,7 +1286,6 @@
               </div>
             </div>
 
-            <!-- Section D: System Audit Logs -->
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
@@ -1381,14 +1328,12 @@
     <!-- Main Footer -->
     <footer class="bg-white border-t border-slate-200 py-3 px-4 sm:px-6 text-xs text-slate-500">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • ระบบติดตามความคืบหน้าการยื่นคำร้อง (Tracking System PP)</span>
+        <span>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม (Buayai VAT Tracking System)</span>
       </div>
     </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 7: EDIT USER & RESET PASSWORD MODAL (ADMIN)                     -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 7: EDIT USER & RESET PASSWORD MODAL (ADMIN) -->
   <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="bg-[#0B2545] text-white px-6 py-4 flex items-center justify-between">
@@ -1431,9 +1376,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: NEW REQUEST REGISTRATION WITH EDITABLE DOCUMENT CHECKLIST    -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 1: NEW REQUEST REGISTRATION -->
   <div id="newRequestModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
       <div class="bg-[#0B2545] text-white px-6 py-4 flex items-center justify-between">
@@ -1508,7 +1451,6 @@
           </div>
         </div>
 
-        <!-- Editable Supporting Document Checklist -->
         <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-heading font-bold text-[#0B2545]">
@@ -1540,9 +1482,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: REQUEST DETAIL, STATUS WORKFLOW, EDIT & ATTACHMENTS          -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 3: REQUEST DETAIL -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden my-auto">
       <div class="bg-[#0B2545] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
@@ -1574,7 +1514,6 @@
       </div>
 
       <div class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
-        <!-- SLA Status Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
           <div id="dmSlaBadgeContainer"></div>
           <button type="button" onclick="openPublicPortalModal(activeDetailRequestId)" class="text-blue-700 hover:underline font-heading font-semibold">
@@ -1582,7 +1521,6 @@
           </button>
         </div>
 
-        <!-- Collapsible Edit & Supervisor Override Panel -->
         <div id="dmEditRequestPanel" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-300 space-y-3">
           <div class="font-heading font-bold text-[#0B2545]">แก้ไขข้อมูลคำร้อง & ปรับปรุงเช็คลิสต์เอกสาร</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1611,7 +1549,6 @@
               <span><i class="fa-brands fa-line text-[#06C755] mr-1"></i>เปิดแจ้งเตือนผ่าน LINE OA</span>
             </label>
           </div>
-          <!-- Edit Checklist Items -->
           <div class="space-y-1.5">
             <div class="font-semibold text-slate-700">รายการเอกสารประกอบที่ตรวจรับ:</div>
             <div id="editReqChecklistItems" class="space-y-1"></div>
@@ -1620,7 +1557,6 @@
               <button type="button" onclick="addDocItemInEditPanel()" class="px-3 py-1 rounded-xl bg-[#0B2545] text-white font-heading">เพิ่ม</button>
             </div>
           </div>
-          <!-- Supervisor Date Override -->
           <div id="editReqSupervisorDates" class="hidden pt-2 border-t border-amber-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <div><label class="block text-[11px] font-semibold">วันรับเรื่อง (Supervisor)</label><input type="date" id="editReqSubmitDate" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white" /></div>
             <div><label class="block text-[11px] font-semibold">วันส่งสรรพากรพื้นที่นครราชสีมา 1</label><input type="date" id="editReqSentDate" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white" /></div>
@@ -1633,11 +1569,9 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Left: Contact Info & Status Update Form -->
           <div class="lg:col-span-7 space-y-4">
             <div id="dmContactCard" class="p-4 rounded-2xl bg-white border border-slate-200 space-y-1.5"></div>
 
-            <!-- Update Status Box -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div class="font-heading font-bold text-[#0B2545]"><i class="fa-solid fa-arrows-rotate text-blue-600 mr-1.5"></i>อัปเดตความคืบหน้าการดำเนินงาน</div>
               <select id="dmNextStatusSelect" onchange="onDetailStatusSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-heading bg-white">
@@ -1651,13 +1585,11 @@
                 <option value="REJECTED_CANCELLED">8. ไม่อนุมัติ / ยกเลิกคำร้อง</option>
               </select>
 
-              <!-- Conditional: Dispatch Fields -->
               <div id="dmDispatchFields" class="hidden grid grid-cols-2 gap-2">
                 <input type="text" id="dmDispatchNo" placeholder="เลขที่หนังสือนำส่ง" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
                 <input type="date" id="dmSentDate" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               </div>
 
-              <!-- Conditional: Missing Docs Checklist -->
               <div id="dmMissingDocFields" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                 <div class="font-heading font-semibold text-amber-900">ระบุเอกสารที่สรรพากรพื้นที่นครราชสีมา 1 แจ้งว่าขาด (จะหยุดนับ SLA ทันที):</div>
                 <label class="flex items-center gap-2"><input type="checkbox" name="missingDocTag" value="สำเนาสัญญาเช่าสถานประกอบการ (ติดอากรแสตมป์)" /><span>สำเนาสัญญาเช่าสถานประกอบการ</span></label>
@@ -1666,7 +1598,6 @@
                 <input type="text" id="dmCustomMissingDoc" placeholder="ระบุเอกสารเพิ่มเติมอื่นๆ..." class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white" />
               </div>
 
-              <!-- Conditional: Approval Dates -->
               <div id="dmApproveFields" class="hidden grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-semibold mb-1">วันที่สรรพากรพื้นที่นครราชสีมา 1 อนุมัติ (ตามใบอนุมัติ)</label>
@@ -1678,7 +1609,6 @@
                 </div>
               </div>
 
-              <!-- Conditional: Handover & Digital Signature -->
               <div id="dmHandoverFields" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
@@ -1703,7 +1633,6 @@
                 </div>
               </div>
 
-              <!-- Conditional: Reject Reason -->
               <div id="dmRejectFields" class="hidden">
                 <input type="text" id="dmRejectReason" placeholder="ระบุเหตุผลการไม่อนุมัติ / ยกเลิกคำร้อง..." class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-rose-50" />
               </div>
@@ -1728,9 +1657,7 @@
             </div>
           </div>
 
-          <!-- Right: Digital Attachments & Timeline -->
           <div class="lg:col-span-5 space-y-4">
-            <!-- Digital Attachments -->
             <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
               <div class="font-heading font-bold text-[#0B2545]"><i class="fa-solid fa-paperclip text-blue-600 mr-1.5"></i>ไฟล์เอกสารแนบดิจิทัล</div>
               <div class="flex flex-col gap-2">
@@ -1747,7 +1674,6 @@
               <div id="dmAttachmentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
             </div>
 
-            <!-- Timeline -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
               <div class="font-heading font-bold text-[#0B2545]"><i class="fa-solid fa-clock-rotate-left text-amber-600 mr-1.5"></i>ประวัติการดำเนินงาน (Timeline)</div>
               <div id="dmTimelineContainer" class="space-y-2 max-h-64 overflow-y-auto"></div>
@@ -1758,12 +1684,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: TAXPAYER PUBLIC QR & SECRET CODE TRACKING PORTAL             -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 4: TAXPAYER PUBLIC QR & SECRET CODE TRACKING PORTAL -->
   <div id="publicPortalModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div class="bg-[#F4F7FA] rounded-t-3xl sm:rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border-t-4 sm:border-4 border-[#0B2545] flex flex-col max-h-[94vh] sm:max-h-[90vh]">
-      <!-- Top Mobile Header -->
       <div class="bg-gradient-to-br from-[#071930] via-[#0B2545] to-[#163A6B] text-white px-5 pt-4 pb-5 shrink-0 relative overflow-hidden">
         <div class="w-10 h-1 bg-white/30 rounded-full mx-auto mb-3 sm:hidden"></div>
         <div class="flex items-center justify-between gap-2 relative z-10">
@@ -1775,7 +1698,7 @@
               <div class="font-heading font-bold text-sm sm:text-base leading-tight">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
               <div class="text-[11px] text-amber-300/90 flex items-center gap-1 mt-0.5">
                 <i class="fa-solid fa-shield-check text-[10px]"></i>
-                <span>ระบบติดตามสถานะคำร้องออนไลน์</span>
+                <span>ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม</span>
               </div>
             </div>
           </div>
@@ -1784,7 +1707,6 @@
           </button>
         </div>
 
-        <!-- Mobile-Friendly Tracking Code Search Bar -->
         <div class="mt-4 bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/15 flex items-center gap-2 relative z-10">
           <div class="relative flex-1">
             <i class="fa-solid fa-key text-amber-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1796,10 +1718,8 @@
         </div>
       </div>
 
-      <!-- Dynamic Taxpayer Status Content -->
       <div id="publicPortalBody" class="p-4 space-y-3.5 text-xs overflow-y-auto flex-1"></div>
 
-      <!-- Public Portal Footer -->
       <div class="bg-white px-4 py-3 border-t border-slate-200 text-center text-[11px] text-slate-500 shrink-0 space-y-0.5">
         <div class="font-heading font-semibold text-[#0B2545] flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-building-columns text-amber-600"></i>
@@ -1820,9 +1740,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 8: TAXPAYER STATUS TRACKING USER GUIDE (คู่มือการตรวจสอบสถานะ)   -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 8: TAXPAYER STATUS TRACKING USER GUIDE -->
   <div id="trackingGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden my-auto border border-slate-200">
       <div class="bg-[#0B2545] text-white px-6 py-4 flex items-center justify-between">
@@ -1878,9 +1796,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: A4 PRINT & DIRECT PDF DOWNLOAD MODAL                         -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 6: A4 PRINT & DIRECT PDF DOWNLOAD MODAL -->
   <div id="a4PreviewModal" class="hidden fixed inset-0 z-[70] bg-slate-900/75 backdrop-blur-sm flex flex-col">
     <div id="a4PreviewToolbar" class="bg-[#0B2545] text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 shadow-lg shrink-0">
       <div class="flex items-center gap-2 font-heading font-bold text-sm">
@@ -1910,9 +1826,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 9: EMAIL PREVIEW MODAL                                          -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 9: EMAIL PREVIEW MODAL -->
   <div id="emailPreviewModal" class="hidden fixed inset-0 z-[65] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
       <div class="bg-[#0B2545] text-white px-5 py-3.5 flex items-center justify-between">
@@ -1937,12 +1851,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 10: LINE OA CHAT & FLEX MESSAGE PREVIEW MODAL                   -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 10: LINE OA CHAT & FLEX MESSAGE PREVIEW MODAL -->
   <div id="linePreviewModal" class="hidden fixed inset-0 z-[65] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-[#8CABD9] rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border-4 border-slate-800">
-      <!-- LINE App Top Bar -->
       <div class="bg-[#242E42] text-white px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-full bg-[#06C755] flex items-center justify-center shrink-0 font-bold text-xs">
@@ -1959,17 +1870,15 @@
         <button type="button" onclick="closeModal('linePreviewModal')" class="text-white/75 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Chat Body -->
       <div class="p-4 space-y-3 max-h-[75vh] overflow-y-auto text-xs">
         <div class="text-center">
           <span id="lpTime" class="px-2.5 py-0.5 rounded-full bg-black/25 text-white text-[10px]">-</span>
         </div>
 
-        <!-- LINE Flex Message Card -->
         <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-200">
           <div class="bg-gradient-to-r from-[#0B2545] to-[#163A6B] text-white px-4 py-3">
             <div class="flex items-center justify-between text-[10px] text-amber-300 font-heading font-semibold">
-              <span>แจ้งเตือนสถานะคำร้องทางภาษี</span>
+              <span>แจ้งเตือนสถานะคำร้องคำขอภาษีมูลค่าเพิ่ม</span>
               <span id="lpRequestNo" class="font-mono">-</span>
             </div>
             <div id="lpStatusTitle" class="font-heading font-bold text-sm mt-1 text-white">-</div>
@@ -2000,9 +1909,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
-  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
     const STORAGE_KEY = 'TRACKING_SYSTEM_PP_BUAYAI_V3';
     const PERSISTENT_LOGO_KEY = 'TSP_BUAYAI_PERSISTENT_GDRIVE_LOGO_V1';
@@ -2584,9 +2491,6 @@
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 1. DATE, THAI CALENDAR & SLA BUSINESS-DAY ENGINE
-    // -----------------------------------------------------------------------
     function getActiveTodayIso() {
       if (appState.dateMode === 'LIVE') {
         const now = new Date();
@@ -2763,22 +2667,11 @@
       };
     }
 
-    // -----------------------------------------------------------------------
-    // Helper: ตรวจสอบและล้างสถานะค้างเมื่อปิดงาน/อนุมัติแล้วสำหรับทุกรายงาน
-    // -----------------------------------------------------------------------
     function getNormalizedReportBucket(req) {
-      if (req.status === 'DELIVERED_CLOSED' || req.status === 'APPROVED_READY') {
-        return 'APPROVED_DONE';
-      }
-      if (req.status === 'REJECTED_CANCELLED') {
-        return 'CANCELLED';
-      }
-      if (req.status === 'PAUSED_MISSING_DOC') {
-        return 'PAUSED';
-      }
-      if (req.status === 'SENT_TO_PROVINCE' || req.status === 'INSPECTING_SITE' || req.status === 'RESUMED_SENT_DOC') {
-        return 'AT_PROVINCE';
-      }
+      if (req.status === 'DELIVERED_CLOSED' || req.status === 'APPROVED_READY') return 'APPROVED_DONE';
+      if (req.status === 'REJECTED_CANCELLED') return 'CANCELLED';
+      if (req.status === 'PAUSED_MISSING_DOC') return 'PAUSED';
+      if (req.status === 'SENT_TO_PROVINCE' || req.status === 'INSPECTING_SITE' || req.status === 'RESUMED_SENT_DOC') return 'AT_PROVINCE';
       return 'PENDING_DISPATCH';
     }
 
@@ -2800,17 +2693,9 @@
       }
     }
 
-    // -----------------------------------------------------------------------
-    // Override / Ensure Reporting & KPIs use getNormalizedReportBucket
-    // (ไม่ให้นับคำร้องที่ปิดงานแล้วค้างอยู่ในช่อง รอนำส่ง / อยู่ สท.นม.1 / รอเอกสาร)
-    // -----------------------------------------------------------------------
     function refreshDashboardKpis() {
       const reqs = appState.requests || [];
-      let pendingDispatch = 0;
-      let atProvince = 0;
-      let paused = 0;
-      let approved = 0;
-      let warnOverdue = 0;
+      let pendingDispatch = 0, atProvince = 0, paused = 0, approved = 0, warnOverdue = 0;
 
       reqs.forEach(r => {
         const bucket = getNormalizedReportBucket(r);
@@ -2818,15 +2703,10 @@
         else if (bucket === 'AT_PROVINCE') atProvince++;
         else if (bucket === 'PAUSED') paused++;
         else if (bucket === 'APPROVED_DONE') approved++;
-
-        const sla = evaluateRequestSLA(r);
-        if (sla.isUrgent) warnOverdue++;
+        if (evaluateRequestSLA(r).isUrgent) warnOverdue++;
       });
 
-      const setText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = String(val);
-      };
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
       setText('kpiTotal', reqs.length);
       setText('kpiPendingDispatch', pendingDispatch);
       setText('kpiAtProvince', atProvince);
@@ -2874,9 +2754,7 @@
     }
 
     function clearRememberedLogin() {
-      try {
-        localStorage.removeItem(REMEMBER_LOGIN_KEY);
-      } catch (e) {}
+      try { localStorage.removeItem(REMEMBER_LOGIN_KEY); } catch (e) {}
       const uEl = document.getElementById('loginUsername');
       const pEl = document.getElementById('loginPassword');
       const cEl = document.getElementById('loginRememberMe');
@@ -2900,11 +2778,8 @@
         showToast('บัญชีผู้ใช้งานนี้ถูกระงับสิทธิ์ชั่วคราว กรุณาติดต่อผู้ดูแลระบบ', 'error');
         return;
       }
-      if (remember) {
-        saveRememberedLogin(uname, pwd);
-      } else {
-        try { localStorage.removeItem(REMEMBER_LOGIN_KEY); } catch (err) {}
-      }
+      if (remember) saveRememberedLogin(uname, pwd);
+      else try { localStorage.removeItem(REMEMBER_LOGIN_KEY); } catch (err) {}
       completeLogin(user);
     }
 
@@ -2925,19 +2800,13 @@
     function applyDemoLoginVisibility() {
       const isEnabled = appState.enableDemoLogin !== false;
       const demoBox = document.getElementById('demoLoginSection');
-      if (demoBox) {
-        demoBox.classList.toggle('hidden', !isEnabled);
-      }
+      if (demoBox) demoBox.classList.toggle('hidden', !isEnabled);
       const toggleEl = document.getElementById('cfgEnableDemoLogin');
-      if (toggleEl) {
-        toggleEl.checked = isEnabled;
-      }
+      if (toggleEl) toggleEl.checked = isEnabled;
       const statusText = document.getElementById('demoLoginToggleStatusText');
       if (statusText) {
         statusText.textContent = isEnabled ? 'เปิดใช้งานบนหน้า Login' : 'ปิดใช้งาน (ซ่อนบนหน้า Login)';
-        statusText.className = isEnabled
-          ? 'text-[10px] font-semibold text-emerald-700'
-          : 'text-[10px] font-semibold text-rose-600';
+        statusText.className = isEnabled ? 'text-[10px] font-semibold text-emerald-700' : 'text-[10px] font-semibold text-rose-600';
       }
     }
 
@@ -2962,9 +2831,7 @@
 
     function completeLogin(user, isRestore = false) {
       currentUser = user;
-      try {
-        localStorage.setItem(SESSION_KEY, user.id);
-      } catch (e) {}
+      try { localStorage.setItem(SESSION_KEY, user.id); } catch (e) {}
 
       const headerName = document.getElementById('headerUserName');
       const headerRole = document.getElementById('headerUserRole');
@@ -2982,12 +2849,8 @@
       updateLineOutboxBadge();
       switchTab('dashboard');
       refreshAllViews();
-      syncToSupabaseBackground(true).then(() => {
-        if (currentUser) refreshAllViews();
-      });
-      if (!isRestore) {
-        showToast(`ยินดีต้อนรับ ${user.fullName} เข้าสู่ระบบ`, 'success');
-      }
+      syncToSupabaseBackground(true).then(() => { if (currentUser) refreshAllViews(); });
+      if (!isRestore) showToast(`ยินดีต้อนรับ ${user.fullName} เข้าสู่ระบบ`, 'success');
     }
 
     function logoutUser() {
@@ -2996,9 +2859,7 @@
         saveState();
       }
       currentUser = null;
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch (e) {}
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       document.getElementById('appShell')?.classList.add('hidden');
       document.getElementById('loginScreen')?.classList.remove('hidden');
       applyRememberedLoginFields();
@@ -3008,9 +2869,7 @@
     async function syncToSupabaseBackground(pullFirst = false) {
       if (isSupabaseSyncing) return;
       if (!supabaseClient && appState.supabaseConfig?.url && appState.supabaseConfig?.anonKey && window.supabase) {
-        try {
-          supabaseClient = window.supabase.createClient(appState.supabaseConfig.url, appState.supabaseConfig.anonKey);
-        } catch (e) {}
+        try { supabaseClient = window.supabase.createClient(appState.supabaseConfig.url, appState.supabaseConfig.anonKey); } catch (e) {}
       }
       if (!supabaseClient) return;
 
@@ -3067,15 +2926,10 @@
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
         });
-        if (!modalOpen) {
-          syncToSupabaseBackground(true);
-        }
+        if (!modalOpen) syncToSupabaseBackground(true);
       }, 15000);
     }
 
-    // -----------------------------------------------------------------------
-    // Core UI Helpers (Toast, Modal, Log, Logo, Badges, Navigation & Table)
-    // -----------------------------------------------------------------------
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -3118,16 +2972,12 @@
         actor: currentUser ? `${currentUser.fullName} (${currentUser.code})` : 'ระบบ',
         detail
       });
-      if (appState.systemLogs.length > 300) {
-        appState.systemLogs = appState.systemLogs.slice(0, 300);
-      }
+      if (appState.systemLogs.length > 300) appState.systemLogs = appState.systemLogs.slice(0, 300);
     }
 
     function buildSupabasePayload() {
       const clone = JSON.parse(JSON.stringify(appState));
-      if (clone.supabaseConfig) {
-        delete clone.supabaseConfig.anonKey;
-      }
+      if (clone.supabaseConfig) delete clone.supabaseConfig.anonKey;
       return clone;
     }
 
@@ -3184,19 +3034,10 @@
         document.getElementById('adminContentBox')?.classList.toggle('hidden', !isAdmin);
         if (isAdmin) renderAdminTab();
       }
-      if (tabName === 'dashboard') {
-        refreshDashboardKpis();
-        renderRequestsTable();
-      }
-      if (tabName === 'analytics') {
-        renderAnalyticsTab();
-      }
-      if (tabName === 'emails') {
-        renderEmailTab();
-      }
-      if (tabName === 'line') {
-        renderLineTab();
-      }
+      if (tabName === 'dashboard') { refreshDashboardKpis(); renderRequestsTable(); }
+      if (tabName === 'analytics') renderAnalyticsTab();
+      if (tabName === 'emails') renderEmailTab();
+      if (tabName === 'line') renderLineTab();
     }
 
     function setQuickFilter(filterKey) {
@@ -3291,9 +3132,6 @@
       if (!document.getElementById('tab_admin')?.classList.contains('hidden') && currentUser?.role === 'Admin') renderAdminTab();
     }
 
-    // -----------------------------------------------------------------------
-    // Helper: Escape HTML & Utility
-    // -----------------------------------------------------------------------
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -3307,15 +3145,9 @@
       return m ? m.label : status;
     }
 
-    // -----------------------------------------------------------------------
-    // Request Detail Modal (ปุ่ม "จัดการ")
-    // -----------------------------------------------------------------------
     function openDetailModal(reqId) {
       const req = (appState.requests || []).find(r => r.id === reqId);
-      if (!req) {
-        showToast('ไม่พบข้อมูลคำร้องที่เลือก', 'error');
-        return;
-      }
+      if (!req) { showToast('ไม่พบข้อมูลคำร้องที่เลือก', 'error'); return; }
       activeDetailRequestId = reqId;
       const sla = evaluateRequestSLA(req);
 
@@ -3356,14 +3188,9 @@
       }
 
       const printHandoverBtn = document.getElementById('dmPrintHandoverBtn');
-      if (printHandoverBtn) {
-        printHandoverBtn.classList.toggle('hidden', req.status !== 'DELIVERED_CLOSED');
-      }
+      if (printHandoverBtn) printHandoverBtn.classList.toggle('hidden', req.status !== 'DELIVERED_CLOSED');
 
-      // Reset Edit Panel
       document.getElementById('dmEditRequestPanel')?.classList.add('hidden');
-
-      // Populate Status Select
       const statusSel = document.getElementById('dmNextStatusSelect');
       if (statusSel) statusSel.value = req.status || 'RECEIVED';
       document.getElementById('dmDispatchNo').value = req.dispatchDocNo || '';
@@ -3584,7 +3411,6 @@
 
       recordSystemLog('REQUEST_AUDIT', `อัปเดตสถานะ ${req.requestNo} เป็น ${getStatusShortLabel(newStatus)}`);
 
-      // ส่งแจ้งเตือน LINE OA อัตโนมัติตามเงื่อนไขที่ตั้งค่าไว้
       const ls = appState.lineSettings || {};
       const shouldSendLine = req.lineOptIn !== false && (
         (newStatus === 'PAUSED_MISSING_DOC' && ls.sendOnMissingDoc !== false) ||
@@ -3634,10 +3460,7 @@
     function handleUploadAttachment() {
       const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
       const input = document.getElementById('attFileInput');
-      if (!req || !input?.files?.length) {
-        showToast('กรุณาเลือกไฟล์ก่อนอัปโหลด', 'error');
-        return;
-      }
+      if (!req || !input?.files?.length) { showToast('กรุณาเลือกไฟล์ก่อนอัปโหลด', 'error'); return; }
       const file = input.files[0];
       const category = document.getElementById('attDocCategory')?.value || 'เอกสารแนบ';
       const reader = new FileReader();
@@ -3658,9 +3481,6 @@
       reader.readAsDataURL(file);
     }
 
-    // -----------------------------------------------------------------------
-    // New Request Modal
-    // -----------------------------------------------------------------------
     function openNewRequestModal() {
       document.getElementById('nrSubmittedDate').value = getActiveTodayIso();
       document.getElementById('nrTaxpayerName').value = '';
@@ -3783,7 +3603,6 @@
       appState.requests.unshift(newReq);
       recordSystemLog('REQUEST_AUDIT', `รับคำร้องใหม่ ${newReq.requestNo} (${newReq.taxpayerName})`);
 
-      // ส่งแจ้งเตือน LINE OA ยืนยันเมื่อรับคำร้องใหม่
       if (newReq.lineOptIn !== false && appState.lineSettings?.sendOnCreate !== false) {
         dispatchLineOaNotification(
           newReq,
@@ -3799,9 +3618,6 @@
       showToast(`บันทึกคำร้อง ${newReq.requestNo} สำเร็จ!`, 'success');
     }
 
-    // -----------------------------------------------------------------------
-    // LINE OA Notification Dispatcher
-    // -----------------------------------------------------------------------
     async function dispatchLineOaNotification(req, statusTitle, messageText) {
       if (!req) return;
       const sla = evaluateRequestSLA(req);
@@ -3850,15 +3666,10 @@
         statusTitle: statusTitle || getStatusShortLabel(req.status),
         messageText: messageText || '-'
       });
-      if (appState.lineOutbox.length > 200) {
-        appState.lineOutbox = appState.lineOutbox.slice(0, 200);
-      }
+      if (appState.lineOutbox.length > 200) appState.lineOutbox = appState.lineOutbox.slice(0, 200);
       updateLineOutboxBadge();
     }
 
-    // -----------------------------------------------------------------------
-    // Analytics & Monthly Reports Tab (แท็บ "รายงานประจำเดือน")
-    // -----------------------------------------------------------------------
     function getFilteredReportRequests() {
       const from = document.getElementById('reportMonthFrom')?.value || 'ALL';
       const to = document.getElementById('reportMonthTo')?.value || from;
@@ -3896,9 +3707,8 @@
       const toSel = document.getElementById('reportMonthTo');
       const wrap = document.getElementById('reportMonthToWrap');
       if (!fromSel || !toSel) return;
-      if (fromSel.value === 'ALL') {
-        wrap?.classList.add('hidden');
-      } else {
+      if (fromSel.value === 'ALL') wrap?.classList.add('hidden');
+      else {
         wrap?.classList.remove('hidden');
         if (!toSel.value || toSel.value < fromSel.value) toSel.value = fromSel.value;
       }
@@ -3917,9 +3727,7 @@
       const reqs = getFilteredReportRequests();
       const from = document.getElementById('reportMonthFrom')?.value || 'ALL';
       const subtitle = document.getElementById('monthlyReportPeriodSubtitle');
-      if (subtitle) {
-        subtitle.textContent = from === 'ALL' ? `รอบรายงาน: เรียกดูทั้งหมด (${reqs.length} รายการ)` : `รอบรายงานที่เลือก (${reqs.length} รายการ)`;
-      }
+      if (subtitle) subtitle.textContent = from === 'ALL' ? `รอบรายงาน: เรียกดูทั้งหมด (${reqs.length} รายการ)` : `รอบรายงานที่เลือก (${reqs.length} รายการ)`;
 
       const formTypes = ['ภ.พ.01', 'ภ.พ.08', 'ภ.พ.09', 'อื่นๆ'];
       const formNames = {
@@ -4096,7 +3904,8 @@
       if (!sheet) return;
       sheet.innerHTML = `
         <div class="text-center mb-4 border-b-2 border-black pb-3">
-          <div class="font-heading font-bold text-lg">รายงานสรุปผลการปฏิบัติงาน Tracking System PP</div>
+          <div class="font-heading font-bold text-lg">รายงานสรุปผลการปฏิบัติงาน Buayai VAT Tracking System</div>
+          <div class="text-xs text-slate-700">ระบบติดตามคำร้องคำขอภาษีมูลค่าเพิ่ม</div>
           <div class="text-sm">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • ข้อมูล ณ วันที่ ${formatThaiDate(getActiveTodayIso(), true)}</div>
         </div>
         <table class="w-full border-collapse border border-black text-xs">
@@ -4131,7 +3940,6 @@
       printMonthlyReportA4();
       activePdfOrientation = 'landscape';
     }
-
     function printGeccReportA4() { printMonthlyReportA4(); }
     function exportGeccStatsCsv() { exportCsvReport(); }
     function exportDetailedStageDurationCsv() { exportCsvReport(); }
@@ -4140,10 +3948,7 @@
       const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
       const sheet = document.getElementById('a4PaperSheet');
       const titleEl = document.getElementById('a4PreviewTitle');
-      if (!req || !sheet) {
-        showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์ใบรับ', 'error');
-        return;
-      }
+      if (!req || !sheet) { showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์ใบรับ', 'error'); return; }
 
       const sla = evaluateRequestSLA(req);
       const logoUrl = appState.reportLogoDataUrl || appState.googleDriveLogo?.directUrl || '';
@@ -4164,12 +3969,11 @@
 
       sheet.innerHTML = `
         <div class="text-black text-[13px] leading-relaxed space-y-4">
-          <!-- Header -->
           <div class="flex items-start justify-between border-b-2 border-black pb-3 gap-4">
             <div class="flex items-center gap-3">
               ${logoHtml}
               <div>
-                <div class="font-heading font-bold text-lg text-[#0B2545]">ใบรับคำร้องทางภาษี</div>
+                <div class="font-heading font-bold text-lg text-[#0B2545]">ใบรับคำร้องคำขอภาษีมูลค่าเพิ่ม</div>
                 <div class="font-heading font-semibold text-sm">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ กรมสรรพากร</div>
                 <div class="text-[11px] text-slate-600">โทร. 044-461-782 (ในวันและเวลาราชการ)</div>
               </div>
@@ -4181,7 +3985,6 @@
             </div>
           </div>
 
-          <!-- Taxpayer & Request Info -->
           <div class="border border-black rounded p-3 space-y-1.5">
             <div class="font-heading font-bold text-sm border-b border-slate-300 pb-1 mb-1">1. ข้อมูลผู้ยื่นคำร้องและประเภทแบบ</div>
             <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
@@ -4195,19 +3998,15 @@
             </div>
           </div>
 
-          <!-- Document Checklist -->
           <div class="border border-black rounded p-3 space-y-1.5">
             <div class="font-heading font-bold text-sm border-b border-slate-300 pb-1 mb-1">2. รายการเอกสารประกอบที่ได้รับ (${(req.submittedDocsChecklist || []).length} รายการ)</div>
-            <ul class="text-xs space-y-0.5 pl-1">
-              ${checklistHtml}
-            </ul>
+            <ul class="text-xs space-y-0.5 pl-1">${checklistHtml}</ul>
           </div>
 
-          <!-- QR Code & Tracking Code Box -->
           <div class="border-2 border-dashed border-[#0B2545] rounded-lg p-3.5 flex items-center justify-between gap-4 bg-slate-50/70">
             <div class="space-y-1 text-xs">
               <div class="font-heading font-bold text-sm text-[#0B2545]">ช่องทางตรวจสอบสถานะคำร้องออนไลน์ (24 ชั่วโมง)</div>
-              <p class="text-[11px] text-slate-700">สแกน QR Code ด้านขวา หรือนำรหัสติดตามผลไปกรอกในหน้าแรกของระบบ Tracking System PP</p>
+              <p class="text-[11px] text-slate-700">สแกน QR Code ด้านขวา หรือนำรหัสติดตามผลไปกรอกในหน้าแรกของระบบ <strong>Buayai VAT Tracking System</strong></p>
               <div class="pt-1 flex items-center gap-2">
                 <span class="text-[11px] font-semibold">รหัสสำหรับติดตามผล:</span>
                 <span class="font-mono font-bold text-base px-2.5 py-0.5 bg-amber-100 border border-amber-400 rounded text-[#0B2545]">${escapeHtml(req.secretCode)}</span>
@@ -4220,7 +4019,6 @@
             </div>
           </div>
 
-          <!-- Signatures -->
           <div class="grid grid-cols-2 gap-8 pt-8 text-center text-xs">
             <div class="space-y-1">
               <div>ลงชื่อ ............................................................ ผู้ยื่นคำร้อง</div>
@@ -4243,14 +4041,7 @@
         const qrBox = document.getElementById('a4ReceiptQrBox');
         if (qrBox && window.QRCode) {
           qrBox.innerHTML = '';
-          new QRCode(qrBox, {
-            text: trackUrl,
-            width: 88,
-            height: 88,
-            colorDark: '#0B2545',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-          });
+          new QRCode(qrBox, { text: trackUrl, width: 88, height: 88, colorDark: '#0B2545', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
         }
       }, 60);
     }
@@ -4259,10 +4050,7 @@
       const req = (appState.requests || []).find(r => r.id === activeDetailRequestId);
       const sheet = document.getElementById('a4PaperSheet');
       const titleEl = document.getElementById('a4PreviewTitle');
-      if (!req || !sheet) {
-        showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์หลักฐานส่งมอบ', 'error');
-        return;
-      }
+      if (!req || !sheet) { showToast('ไม่พบข้อมูลคำร้องสำหรับพิมพ์หลักฐานส่งมอบ', 'error'); return; }
 
       if (titleEl) titleEl.textContent = `หลักฐานการส่งมอบเอกสาร ${req.requestNo} (ขนาดมาตรฐาน A4)`;
       const sigHtml = req.signatureData
@@ -4287,9 +4075,7 @@
             <div><strong>ชื่อผู้รับเอกสาร:</strong> ${escapeHtml(req.receiverName || '-')}</div>
           </div>
 
-          <div class="text-xs text-slate-700 px-2">
-            ข้าพเจ้าขอรับรองว่าได้รับเอกสารทางภาษีตามคำร้องข้างต้นเรียบร้อยครบถ้วนแล้ว
-          </div>
+          <div class="text-xs text-slate-700 px-2">ข้าพเจ้าขอรับรองว่าได้รับเอกสารทางภาษีตามคำร้องข้างต้นเรียบร้อยครบถ้วนแล้ว</div>
 
           <div class="grid grid-cols-2 gap-8 pt-6 text-center text-xs">
             <div class="space-y-1">
@@ -4317,16 +4103,9 @@
     function downloadA4Pdf() {
       const sheet = document.getElementById('a4PaperSheet');
       if (!sheet || !window.html2pdf) { window.print(); return; }
-      window.html2pdf().set({
-        margin: 8,
-        filename: activePdfFilename,
-        jsPDF: { unit: 'mm', format: 'a4', orientation: activePdfOrientation }
-      }).from(sheet).save();
+      window.html2pdf().set({ margin: 8, filename: activePdfFilename, jsPDF: { unit: 'mm', format: 'a4', orientation: activePdfOrientation } }).from(sheet).save();
     }
 
-    // -----------------------------------------------------------------------
-    // Public Taxpayer Portal (QR & Secret Code)
-    // -----------------------------------------------------------------------
     function trackFromLanding() {
       const code = (document.getElementById('landingSecretInput')?.value || '').trim().toUpperCase();
       if (!code) { showToast('กรุณากรอกรหัสสำหรับติดตามผล', 'error'); return; }
@@ -4375,9 +4154,6 @@
       openPublicPortalModal(req ? req.id : null, code);
     }
 
-    // -----------------------------------------------------------------------
-    // Email & LINE OA Tabs
-    // -----------------------------------------------------------------------
     function renderEmailTab() {
       const sel = document.getElementById('composeEmailRequestSelect');
       if (sel) {
@@ -4445,10 +4221,7 @@
     }
 
     function saveEmailSettings() {
-      if (!currentUser || currentUser.role !== 'Admin') {
-        showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่าอีเมลได้', 'error');
-        return;
-      }
+      if (!currentUser || currentUser.role !== 'Admin') { showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่าอีเมลได้', 'error'); return; }
       appState.emailSettings = Object.assign({}, appState.emailSettings, {
         senderEmail: document.getElementById('cfgEmailSenderAddress')?.value.trim() || 'pbsoft.kpi@gmail.com',
         webhookUrl: document.getElementById('cfgEmailWebhookUrl')?.value.trim() || '',
@@ -4478,10 +4251,7 @@
       const to = (document.getElementById('composeEmailTo')?.value || '').trim();
       const subject = (document.getElementById('composeEmailSubject')?.value || '').trim();
       const bodyText = (document.getElementById('composeEmailBody')?.value || '').trim();
-      if (!to || !subject) {
-        showToast('กรุณากรอกอีเมลผู้รับและหัวข้ออีเมล', 'error');
-        return;
-      }
+      if (!to || !subject) { showToast('กรุณากรอกอีเมลผู้รับและหัวข้ออีเมล', 'error'); return; }
       const bodyHtml = bodyText.replace(/\n/g, '<br/>');
       const webhookUrl = appState.emailSettings?.webhookUrl || EMBEDDED_EMAIL_WEBHOOK_URL;
       let deliveryMode = 'บันทึกใน Outbox';
@@ -4491,30 +4261,13 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({
-              to,
-              subject,
-              bodyHtml,
-              senderName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
-              senderEmail: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com'
-            })
+            body: JSON.stringify({ to, subject, bodyHtml, senderName: 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่', senderEmail: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com' })
           });
           deliveryMode = 'ส่งผ่าน Gmail API แล้ว';
-        } catch (e) {
-          deliveryMode = 'บันทึกใน Outbox (เชื่อมต่อไม่ได้)';
-        }
+        } catch (e) { deliveryMode = 'บันทึกใน Outbox (เชื่อมต่อไม่ได้)'; }
       }
       appState.emailOutbox = appState.emailOutbox || [];
-      appState.emailOutbox.unshift({
-        id: 'EM-' + Date.now(),
-        time: getCurrentThaiTimestamp(),
-        from: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com',
-        to,
-        recipientLabel: to,
-        subject,
-        bodyHtml,
-        deliveryMode
-      });
+      appState.emailOutbox.unshift({ id: 'EM-' + Date.now(), time: getCurrentThaiTimestamp(), from: appState.emailSettings?.senderEmail || 'pbsoft.kpi@gmail.com', to, recipientLabel: to, subject, bodyHtml, deliveryMode });
       saveState();
       updateEmailOutboxBadge();
       renderEmailTab();
@@ -4578,11 +4331,9 @@
       if (idPrev) idPrev.textContent = ls.oaId || '@rd-buayai';
 
       const badge = document.getElementById('lineAutoDispatchBadge');
-      if (badge) {
-        if (ls.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL) {
-          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold';
-          badge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>เชื่อมต่อ Web App URL แล้ว';
-        }
+      if (badge && (ls.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL)) {
+        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-heading text-[11px] font-semibold';
+        badge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>เชื่อมต่อ Web App URL แล้ว';
       }
 
       const isAdmin = currentUser && currentUser.role === 'Admin';
@@ -4622,9 +4373,7 @@
         portalBtn.onclick = () => {
           closeModal('linePreviewModal');
           const code = (l.secretCode || l.requestNo || '').toUpperCase();
-          const matched = (appState.requests || []).find(r =>
-            (r.secretCode || '').toUpperCase() === code || (r.requestNo || '').toUpperCase() === code
-          );
+          const matched = (appState.requests || []).find(r => (r.secretCode || '').toUpperCase() === code || (r.requestNo || '').toUpperCase() === code);
           openPublicPortalModal(matched ? matched.id : null, code);
         };
       }
@@ -4632,10 +4381,7 @@
     }
 
     function saveLineSettings() {
-      if (!currentUser || currentUser.role !== 'Admin') {
-        showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่า LINE OA ได้', 'error');
-        return;
-      }
+      if (!currentUser || currentUser.role !== 'Admin') { showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขตั้งค่า LINE OA ได้', 'error'); return; }
       appState.lineSettings = Object.assign({}, appState.lineSettings, {
         oaName: document.getElementById('cfgLineOaName')?.value.trim() || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่',
         oaId: document.getElementById('cfgLineOaId')?.value.trim() || '@rd-buayai',
@@ -4661,21 +4407,11 @@
       const url = appState.lineSettings?.webhookUrl || EMBEDDED_LINE_WEBHOOK_URL;
       if (!url) { showToast('กรุณากรอก LINE Webhook URL ก่อน', 'error'); return; }
       try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ action: 'pushLine', to: '', requestNo: 'TEST', statusTitle: 'ทดสอบการเชื่อมต่อ' })
-        });
+        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'pushLine', to: '', requestNo: 'TEST', statusTitle: 'ทดสอบการเชื่อมต่อ' }) });
         showToast('ส่งคำสั่งทดสอบไปยัง Google Apps Script Webhook แล้ว', 'success');
-      } catch (e) {
-        showToast('ไม่สามารถเชื่อมต่อไปยัง Webhook URL ได้', 'error');
-      }
+      } catch (e) { showToast('ไม่สามารถเชื่อมต่อไปยัง Webhook URL ได้', 'error'); }
     }
 
-    // -----------------------------------------------------------------------
-    // Admin Tab (Users, Logo, Drive, Supabase, SLA, Holidays, Checklist, Backup, Reset, Logs)
-    // -----------------------------------------------------------------------
     let pendingRestorePayload = null;
 
     function renderAdminTab() {
@@ -4723,10 +4459,7 @@
       const username = document.getElementById('newUserUsername').value.trim();
       const password = document.getElementById('newUserPassword').value.trim();
       const role = document.getElementById('newUserRole').value;
-      if ((appState.users || []).some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        showToast('Username นี้มีอยู่ในระบบแล้ว', 'error');
-        return;
-      }
+      if ((appState.users || []).some(u => u.username.toLowerCase() === username.toLowerCase())) { showToast('Username นี้มีอยู่ในระบบแล้ว', 'error'); return; }
       appState.users.push({ id: 'U' + Date.now(), code, fullName, position, username, password, role, isActive: true });
       recordSystemLog('USER_MGMT', `เพิ่มบัญชีผู้ใช้ใหม่ ${fullName} (${username})`);
       saveState();
@@ -4769,10 +4502,7 @@
     function toggleUserActive(userId) {
       const u = (appState.users || []).find(x => x.id === userId);
       if (!u) return;
-      if (currentUser && currentUser.id === u.id) {
-        showToast('ไม่สามารถระงับบัญชีของตนเองที่กำลังใช้งานอยู่ได้', 'error');
-        return;
-      }
+      if (currentUser && currentUser.id === u.id) { showToast('ไม่สามารถระงับบัญชีของตนเองที่กำลังใช้งานอยู่ได้', 'error'); return; }
       u.isActive = u.isActive === false ? true : false;
       recordSystemLog('USER_MGMT', `${u.isActive ? 'เปิดใช้งาน' : 'ระงับสิทธิ์'} บัญชี ${u.username}`);
       saveState();
@@ -4809,7 +4539,7 @@
       const box = document.getElementById('holidayListContainer');
       if (!box) return;
       const list = (appState.holidays || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-      box.innerHTML = list.map((h, i) => `
+      box.innerHTML = list.map(h => `
         <div class="flex items-center justify-between px-3 py-1.5">
           <span><strong>${formatThaiDate(h.date)}</strong> — ${escapeHtml(h.name)}</span>
           <button type="button" onclick="removeHoliday('${h.date}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
@@ -4927,9 +4657,7 @@
       showToast('บันทึกค่าเชื่อมต่อ Google Drive แล้ว', 'success');
     }
 
-    function copyGoogleDriveAppsScript() {
-      showToast('กรุณาคัดลอกโค้ดจากไฟล์ Code.gs ในแถบ Editor ด้านขวา', 'info');
-    }
+    function copyGoogleDriveAppsScript() { showToast('กรุณาคัดลอกโค้ดจากไฟล์ Code.gs ในแถบ Editor ด้านขวา', 'info'); }
 
     function copySupabaseSql() {
       const sql = `create table if not exists pp_system_store (id text primary key, payload jsonb, updated_at timestamptz default now());`;
@@ -4954,15 +4682,13 @@
       showToast('เชื่อมต่อและบันทึกข้อมูลขึ้น Supabase แล้ว', 'success');
     }
 
-    async function pullFromSupabaseManual() {
-      await refreshFromSupabaseNow();
-    }
+    async function pullFromSupabaseManual() { await refreshFromSupabaseNow(); }
 
     function downloadDatabaseBackupJson() {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `tracking_system_pp_backup_${getActiveTodayIso()}.json`;
+      a.download = `buayai_vat_tracking_backup_${getActiveTodayIso()}.json`;
       a.click();
       showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว', 'success');
     }
@@ -4982,9 +4708,7 @@
           document.getElementById('restoreBackupFileName').textContent = file.name;
           document.getElementById('restoreBackupSummaryText').textContent = `พบคำร้อง ${(pendingRestorePayload.requests || []).length} รายการ และผู้ใช้ ${(pendingRestorePayload.users || []).length} บัญชี`;
           document.getElementById('restoreBackupConfirmBox')?.classList.remove('hidden');
-        } catch (err) {
-          showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', 'error');
-        }
+        } catch (err) { showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', 'error'); }
       };
       reader.readAsText(file);
       e.target.value = '';
@@ -5016,10 +4740,7 @@
 
     function confirmProductionReset() {
       const pwd = document.getElementById('resetProductionAdminPassword')?.value || '';
-      if (!currentUser || pwd !== currentUser.password) {
-        showToast('รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง', 'error');
-        return;
-      }
+      if (!currentUser || pwd !== currentUser.password) { showToast('รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง', 'error'); return; }
       appState.requests = [];
       appState.emailOutbox = [];
       appState.lineOutbox = [];
@@ -5100,16 +4821,12 @@
       await syncToSupabaseBackground(true);
       startSupabaseAutoSync();
 
-      // กู้คืนเซสชันผู้ใช้ที่ล็อกอินค้างไว้ เพื่อไม่ต้องกรอกรหัสใหม่เมื่อกดรีเฟรช
       try {
         const savedUserId = localStorage.getItem(SESSION_KEY);
         if (savedUserId) {
           const matchedUser = (appState.users || []).find(u => u.id === savedUserId && u.isActive !== false);
-          if (matchedUser) {
-            completeLogin(matchedUser, true);
-          } else {
-            localStorage.removeItem(SESSION_KEY);
-          }
+          if (matchedUser) completeLogin(matchedUser, true);
+          else localStorage.removeItem(SESSION_KEY);
         }
       } catch (e) {}
 
